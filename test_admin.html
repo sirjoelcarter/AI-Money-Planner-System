@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Admin Dashboard</title>
+</head>
+<body>
+  <h1>Admin Dashboard Test</h1>
+  <button onclick="createSampleData()">Create Sample Data</button>
+  <button onclick="checkData()">Check Data</button>
+  <button onclick="clearData()">Clear Data</button>
+  <div id="output"></div>
+
+  <script>
+    function createSampleData() {
+      const sampleUsers = [
+        {
+          name: "John Doe",
+          email: "john@example.com",
+          password: "password123",
+          role: "user",
+          isApproved: true,
+          blocked: false,
+          status: "approved",
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Jane Smith",
+          email: "jane@example.com",
+          password: "password123",
+          role: "staff",
+          isApproved: true,
+          blocked: false,
+          status: "approved",
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Bob Wilson",
+          email: "bob@example.com",
+          password: "password123",
+          role: "user",
+          isApproved: false,
+          blocked: false,
+          status: "pending",
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Alice Brown",
+          email: "alice@example.com",
+          password: "password123",
+          role: "user",
+          isApproved: true,
+          blocked: true,
+          status: "approved",
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Admin User",
+          email: "admin@example.com",
+          password: "admin123",
+          role: "admin",
+          isApproved: true,
+          blocked: false,
+          status: "approved",
+          registrationDate: new Date().toISOString()
+        }
+      ];
+
+      localStorage.setItem('users', JSON.stringify(sampleUsers));
+      
+      // Create sample contributions
+      const sampleContributions = [
+        {
+          email: "john@example.com",
+          amount: 50000,
+          totalWithInterest: 51000,
+          date: new Date().toISOString()
+        },
+        {
+          email: "jane@example.com",
+          amount: 75000,
+          totalWithInterest: 76500,
+          date: new Date().toISOString()
+        }
+      ];
+
+      localStorage.setItem('userContributions', JSON.stringify(sampleContributions));
+
+      // Create sample audit logs
+      const sampleAuditLogs = [
+        {
+          id: "log_" + Date.now(),
+          timestamp: new Date().toISOString(),
+          adminUser: "Admin User",
+          adminEmail: "admin@example.com",
+          action: "Create User",
+          category: "user_management",
+          details: "Created new user: John Doe",
+          targetUser: "john@example.com"
+        }
+      ];
+
+      localStorage.setItem('auditLogs', JSON.stringify(sampleAuditLogs));
+
+      document.getElementById('output').innerHTML = '<p style="color: green;">Sample data created successfully!</p>';
+    }
+
+    function checkData() {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const contributions = JSON.parse(localStorage.getItem('userContributions') || '[]');
+      const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+
+      const output = `
+        <h3>Current Data:</h3>
+        <p><strong>Users:</strong> ${users.length}</p>
+        <p><strong>Contributions:</strong> ${contributions.length}</p>
+        <p><strong>Audit Logs:</strong> ${auditLogs.length}</p>
+        <h4>Users Details:</h4>
+        <ul>
+          ${users.map(user => `<li>${user.name} (${user.email}) - Role: ${user.role}, Status: ${user.status}, Approved: ${user.isApproved}, Blocked: ${user.blocked}</li>`).join('')}
+        </ul>
+      `;
+
+      document.getElementById('output').innerHTML = output;
+    }
+
+    function clearData() {
+      localStorage.removeItem('users');
+      localStorage.removeItem('userContributions');
+      localStorage.removeItem('auditLogs');
+      document.getElementById('output').innerHTML = '<p style="color: red;">All data cleared!</p>';
+    }
+  </script>
+</body>
+</html>

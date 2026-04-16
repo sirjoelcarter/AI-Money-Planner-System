@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Staff Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="interest-calculator.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f6fa;
+      color: #23272f;
+      margin: 0;
+    }
+    .sidebar {
+      background: #23272f;
+      width: 250px;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      padding: 32px 18px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      border-right: none;
+      box-shadow: 2px 0 16px rgba(44, 62, 80, 0.07);
+      min-height: 100vh;
+    }
+    .sidebar h2 {
+      margin-bottom: 14px;
+      color: #0077b6;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .sidebar a {
+      color: #23272f;
+      text-decoration: none;
+      margin-bottom: 2px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      font-weight: 400;
+      font-size: 1.02rem;
+      display: block;
+      background: #f4f6fa;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      box-shadow: none;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      background: #0077b6;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 119, 182, 0.3);
+    }
+    .sidebar a.logout {
+      background: #e74c3c;
+      color: #fff;
+      font-weight: 500;
+      margin-top: 10px;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .sidebar a.logout:hover {
+      background: #c0392b;
+      color: #fff;
+    }
+    .main {
+      margin-left: 250px;
+      padding: 32px;
+      min-height: 100vh;
+    }
+    .main h1 {
+      color: #23272f;
+      margin-bottom: 24px;
+      font-size: 2.2rem;
+      font-weight: 600;
+    }
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .summary-card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-left: 4px solid #0077b6;
+    }
+    .summary-card h3 {
+      margin: 0 0 8px 0;
+      color: #0077b6;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .summary-card .number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #23272f;
+      margin: 0;
+    }
+    .styled-user-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .styled-user-table th {
+      background: #0077b6;
+      color: #fff;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .styled-user-table td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .styled-user-table tr:hover {
+      background: #f8f9fa;
+    }
+    .btn-approve, .btn-reject {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-right: 8px;
+    }
+    .btn-approve {
+      background: #27ae60;
+      color: #fff;
+    }
+    .btn-reject {
+      background: #e74c3c;
+      color: #fff;
+    }
+    .btn-approve:hover {
+      background: #229954;
+    }
+    .btn-reject:hover {
+      background: #c0392b;
+    }
+    .report-download-btn {
+      background: #0077b6;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .report-download-btn:hover {
+      background: #005a8b;
+    }
+    .main-footer {
+      margin-top: 40px;
+      padding: 20px 0;
+      border-top: 1px solid #eee;
+      text-align: center;
+      color: #666;
+      font-size: 0.9rem;
+    }
+    .account-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+    .account-table th {
+      background: #0077b6;
+      color: #fff;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .account-table td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .account-table tr:hover {
+      background: #f8f9fa;
+    }
+    .balance-summary {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+      border-left: 4px solid #27ae60;
+    }
+    .balance-summary h3 {
+      margin: 0 0 10px 0;
+      color: #27ae60;
+      font-size: 1.2rem;
+    }
+    .balance-amount {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #23272f;
+    }
+    .manual-adjustment {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+    .manual-adjustment h3 {
+      margin: 0 0 15px 0;
+      color: #0077b6;
+    }
+    .manual-adjustment input, .manual-adjustment textarea {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .manual-adjustment button {
+      background: #0077b6;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .manual-adjustment button:hover {
+      background: #005a8b;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Staff Panel</h2>
+    <a href="#" class="home-link">Home</a>
+    <a href="#" class="users-link">Users</a>
+    <a href="#" class="contrib-link">Contributions</a>
+    <a href="#" class="loans-link">Loans</a>
+    <a href="#" class="approve-link">Approve Users</a>
+    <a href="#" class="msg-link">Messaging</a>
+    <a href="#" class="account-link">Account</a>
+    <a href="#" class="report-link">Report</a>
+    <a href="#" class="ai-link" id="aiAdvisoryLink">AI Advisory</a>
+    <a href="#" class="logout" onclick="logout()">Logout</a>
+  </div>
+  <div class="main" id="mainContent">
+    <h1>Welcome Staff</h1>
+    <div id="homeSummary">
+      <div class="summary-cards">
+        <div class="summary-card">
+          <h3>Total Users</h3>
+          <p class="number" id="totalUsers">0</p>
+        </div>
+        <div class="summary-card">
+          <h3>Pending Approvals</h3>
+          <p class="number" id="pendingApprovals">0</p>
+        </div>
+        <div class="summary-card">
+          <h3>Total Contributions</h3>
+          <p class="number" id="totalContributions">0 RWF</p>
+        </div>
+        <div class="summary-card">
+          <h3>Total Loans</h3>
+          <p class="number" id="totalLoans">0</p>
+        </div>
+        <div class="summary-card">
+          <h3>Pending Loans</h3>
+          <p class="number" id="pendingLoans">0</p>
+        </div>
+        <div class="summary-card">
+          <h3>Approved Loans</h3>
+          <p class="number" id="approvedLoans">0</p>
+        </div>
+      </div>
+    </div>
+    <div id="usersSection" style="display:none;">
+      <h2>Users</h2>
+      <div id="usersTable"></div>
+      <h2 style="margin-top:36px;">Staff</h2>
+      <div id="staffTable"></div>
+    </div>
+    <div id="loansSection" style="display:none;">
+      <h2>Loans</h2>
+      <div id="loansTable"></div>
+    </div>
+    <div id="contributionsSection" style="display:none;">
+      <h2>Contributions
+        <button onclick="renderContributionsTable()" style="margin-left:15px; padding:8px 15px; background:#4caf50; color:white; border:none; border-radius:4px; cursor:pointer; font-size:14px;">Refresh</button>
+      </h2>
+      <div id="contributionsTable"></div>
+    </div>
+    <div id="accountSection" style="display:none;">
+      <h2>Account Overview</h2>
+      <div class="balance-summary">
+        <h3>Current Balance</h3>
+        <div class="balance-amount" id="currentBalance">0 RWF</div>
+      </div>
+      <div class="account-table" id="accountTable"></div>
+      <div class="manual-adjustment">
+        <h3>Manual Adjustment</h3>
+        <input type="number" id="adjustmentAmount" placeholder="Amount (positive or negative)" />
+        <textarea id="adjustmentReason" placeholder="Reason for adjustment"></textarea>
+        <button onclick="addManualAdjustment()">Add Adjustment</button>
+      </div>
+    </div>
+    <div id="approveSection" style="display:none;">
+      <h2>Approve Users</h2>
+      <div id="approveUsersTable"></div>
+    </div>
+    <div id="messagingSection" style="display:none;">
+      <h2>Messaging</h2>
+
+      <!-- Message Compose Section -->
+      <div class="message-compose-section" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h3 style="margin-top: 0; color: #333;">Send New Message</h3>
+        <div style="margin-bottom: 15px;">
+          <label for="staffMessageRecipientType" style="display: block; margin-bottom: 5px; font-weight: bold;">Send to:</label>
+          <select id="staffMessageRecipientType" style="width: 200px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" onchange="updateStaffRecipientOptions()">
+            <option value="user">User</option>
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div id="staffSpecificRecipientDiv" style="margin-bottom: 15px;">
+          <label for="staffSpecificRecipient" style="display: block; margin-bottom: 5px; font-weight: bold;">Select Recipient:</label>
+          <select id="staffSpecificRecipient" style="width: 300px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Choose recipient...</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+          <label for="staffMessageSubject" style="display: block; margin-bottom: 5px; font-weight: bold;">Subject:</label>
+          <input type="text" id="staffMessageSubject" placeholder="Enter message subject..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+          <label for="staffMessageText" style="display: block; margin-bottom: 5px; font-weight: bold;">Message:</label>
+          <textarea id="staffMessageText" rows="4" placeholder="Write your message..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; resize: vertical;"></textarea>
+        </div>
+        <button onclick="sendStaffMessage()" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Send Message</button>
+      </div>
+
+      <!-- Message History Section -->
+      <div class="message-history-section">
+        <h3 style="color: #333; margin-bottom: 15px;">Message History</h3>
+        <div id="staffMessageInbox" style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; background: white;">
+          <!-- Messages will be loaded here -->
+        </div>
+      </div>
+    </div>
+    <div id="reportSection" style="display:none;">
+      <h2>Reports</h2>
+      <div style="margin-bottom: 20px;">
+        <button class="report-download-btn" onclick="renderUsersReport()">Users Report</button>
+        <button class="report-download-btn" onclick="renderContribsReport()">Contributions Report</button>
+        <button class="report-download-btn" onclick="renderLoansReport()">Loans Report</button>
+        <button class="report-download-btn" onclick="renderAccountReport()">Account Report</button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+    <div id="aiSection" style="display:none;">
+      <h2>AI Advisory</h2>
+      <div id="aiTable"></div>
+    </div>
+    <div class="main-footer" id="mainFooter">
+      <p>&copy; 2025 Staff Management System. All rights reserved.</p>
+    </div>
+  </div>
+  <script>
+    // Create default staff user if none exists
+    let currentStaff = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+    if (!currentStaff) {
+      currentStaff = {
+        name: "Demo Staff",
+        email: "staff@cooperative.com",
+        role: "staff",
+        status: "Active",
+        isApproved: true,
+        blocked: false
+      };
+      localStorage.setItem("loggedInUser", JSON.stringify(currentStaff));
+    }
+
+    function logout() {
+      // Instead of redirecting to login, just go to main page
+      window.location.href = "index.html";
+    }
+    function hideAllSections() {
+      document.getElementById('homeSummary').style.display = 'none';
+      document.getElementById('usersSection').style.display = 'none';
+      document.getElementById('loansSection').style.display = 'none';
+      document.getElementById('contributionsSection').style.display = 'none';
+      document.getElementById('accountSection').style.display = 'none';
+      document.getElementById('reportSection').style.display = 'none';
+      document.getElementById('aiSection').style.display = 'none';
+    }
+    function renderContributionsTable() {
+      const contribs = JSON.parse(localStorage.getItem('staffContributions') || '[]');
+      if (contribs.length === 0) {
+        document.getElementById('contributionsTable').innerHTML = '<p style="color:#666; font-style:italic;">No contributions submitted yet.</p>';
+        return;
+      }
+
+      // Calculate system totals with interest
+      const systemTotals = calculateSystemTotals();
+
+      let table = `<div style="margin-bottom:20px;">
+        <h3 style="color:#1a237e;">💰 User Contributions with Interest</h3>
+        <p style="color:#666;">Total contributions received: <strong>${contribs.length}</strong></p>
+        ${createInterestSummaryCard(systemTotals)}
+      </div>
+      <table class="styled-user-table" style="width:100%;">
+        <tr style="background:#f1f3f4;">
+          <th style="padding:12px; text-align:left;">User Name</th>
+          <th style="padding:12px; text-align:left;">Email</th>
+          <th style="padding:12px; text-align:left;">Contribution Type</th>
+          <th style="padding:12px; text-align:left;">Year</th>
+          <th style="padding:12px; text-align:left;">Month</th>
+          <th style="padding:12px; text-align:left;">Amount Details</th>
+          <th style="padding:12px; text-align:left;">Date Submitted</th>
+          <th style="padding:12px; text-align:left;">Status</th>
+        </tr>`;
+
+      contribs.slice().reverse().forEach(c => {
+        const d = new Date(c.date);
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const monthName = monthNames[c.month - 1] || c.month;
+
+        // Apply interest calculation
+        const enhancedContrib = applyInterestToContribution(c);
+
+        table += `<tr style="border-bottom:1px solid #eee;">
+          <td style="padding:12px;"><strong>${c.name || 'Unknown'}</strong></td>
+          <td style="padding:12px;">${c.email || 'Unknown'}</td>
+          <td style="padding:12px;"><span style="background:#e3f2fd; padding:4px 8px; border-radius:4px; font-size:12px;">${c.contributionTypeName || 'Unknown Type'}</span></td>
+          <td style="padding:12px;">${c.year || ''}</td>
+          <td style="padding:12px;">${monthName}</td>
+          <td style="padding:12px;">
+            <div style="font-size:0.9em;">
+              <div><strong>Base:</strong> ${formatCurrency(enhancedContrib.baseAmount)}</div>
+              <div style="color:#28a745;"><strong>Interest (${enhancedContrib.interestRate}%):</strong> +${formatCurrency(enhancedContrib.interestAmount)}</div>
+              <div style="font-weight:bold; color:#1a237e; border-top:1px solid #eee; padding-top:4px; margin-top:4px;">
+                <strong>Total:</strong> ${formatCurrency(enhancedContrib.totalWithInterest)}
+              </div>
+            </div>
+          </td>
+          <td style="padding:12px;">${d.toLocaleDateString()} ${d.toLocaleTimeString()}</td>
+          <td style="padding:12px;"><span style="color:green; font-weight:bold;">✓ Received</span></td>
+        </tr>`;
+      });
+
+      table += '</table>';
+
+      // Add detailed summary with interest breakdown
+      table += `<div style="margin-top:20px; padding:15px; background:#f8f9fa; border-radius:8px;">
+        <h4 style="margin:0 0 10px 0; color:#1a237e;">📊 Detailed Summary</h4>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+          <div>
+            <strong>Base Contributions:</strong><br>
+            <span style="font-size:1.2em; color:#333;">${formatCurrency(systemTotals.totalBase)}</span>
+          </div>
+          <div>
+            <strong>Total Interest (${systemTotals.currentRate}%):</strong><br>
+            <span style="font-size:1.2em; color:#28a745;">+${formatCurrency(systemTotals.totalInterest)}</span>
+          </div>
+          <div>
+            <strong>Total with Interest:</strong><br>
+            <span style="font-size:1.2em; color:#1a237e; font-weight:bold;">${formatCurrency(systemTotals.totalWithInterest)}</span>
+          </div>
+          <div>
+            <strong>Total Contributors:</strong><br>
+            <span style="font-size:1.2em; color:#007bff;">${new Set(contribs.map(c => c.email)).size} users</span>
+          </div>
+          <div>
+            <strong>Most Recent:</strong><br>
+            <span style="font-size:1.2em; color:#6f42c1;">${new Date(contribs[contribs.length - 1].date).toLocaleDateString()}</span>
+          </div>
+        </div>
+      </div>`;
+
+      document.getElementById('contributionsTable').innerHTML = table;
+    }
+    // Real-time update for contributions table and home summary
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'staffContributions') {
+        if (document.getElementById('contributionsSection').style.display !== 'none') {
+          renderContributionsTable();
+        }
+        // Update home summary if it's visible
+        if (document.getElementById('homeSummary').style.display !== 'none') {
+          renderHomeSummary();
+        }
+      }
+    });
+    renderContributionsTable();
+
+    // --- Home Summary Section ---
+    function renderHomeSummary() {
+      // Simulate fetching data from localStorage
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const contribs = JSON.parse(localStorage.getItem('staffContributions') || '[]');
+      const loans = JSON.parse(localStorage.getItem('staffLoans') || '[]');
+      const pendingUsers = users.filter(u => u.status && u.status.toLowerCase() === 'pending');
+      const approvedUsers = users.filter(u => u.status && u.status.toLowerCase() === 'approved');
+      const totalContrib = contribs.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+      const totalLoans = loans.length;
+      const pendingLoans = loans.filter(l => l.status !== 'Approved').length;
+      const approvedLoans = loans.filter(l => l.status === 'Approved').length;
+      const summaryHTML = `
+        <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+          <div style="flex:1; min-width:220px; background:#e3eafc; border-radius:10px; padding:18px 22px; box-shadow:0 2px 8px rgba(26,115,232,0.06);">
+            <h3 style="margin:0 0 8px 0; color:#0077b6; font-size:1.2rem;">Total Users</h3>
+            <div style="font-size:2.1rem; font-weight:700;">${users.length}</div>
+            <div style="color:#555; font-size:1rem;">${approvedUsers.length} approved, ${pendingUsers.length} pending</div>
+          </div>
+          <div style="flex:1; min-width:220px; background:#e3fcec; border-radius:10px; padding:18px 22px; box-shadow:0 2px 8px rgba(40,167,69,0.06);">
+            <h3 style="margin:0 0 8px 0; color:#28a745; font-size:1.2rem;">Total Contributions</h3>
+            <div style="font-size:2.1rem; font-weight:700;">${totalContrib.toLocaleString()}</div>
+            <div style="color:#555; font-size:1rem;">${contribs.length} records</div>
+          </div>
+          <div style="flex:1; min-width:220px; background:#ede7f6; border-radius:10px; padding:18px 22px; box-shadow:0 2px 8px rgba(124,58,237,0.06);">
+            <h3 style="margin:0 0 8px 0; color:#7c3aed; font-size:1.2rem;">Total Loans</h3>
+            <div style="font-size:2.1rem; font-weight:700;">${totalLoans}</div>
+            <div style="color:#555; font-size:1rem;">${approvedLoans} approved, ${pendingLoans} pending</div>
+          </div>
+        </div>
+        <div style="margin-top:24px; color:#26334d; font-size:1.08rem;">
+          <strong>System Overview:</strong> This dashboard provides a complete overview of all users, their contributions, and loan activities. Use the sidebar to manage users, approve new members, review contributions, process loans, send messages, and generate reports. All data is updated in real time as users interact with the system.
+        </div>
+      `;
+      document.getElementById('homeSummary').innerHTML = summaryHTML;
+    }
+    // Show Home summary by default
+    renderHomeSummary();
+    // Users Table Rendering
+    function renderUsersTable() {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const normalUsers = users.filter(u => (u.role || 'user').toLowerCase() === 'user');
+      const staff = users.filter(u => (u.role || '').toLowerCase() === 'staff');
+      // Users Table
+      if (normalUsers.length === 0) {
+        document.getElementById('usersTable').innerHTML = '<p>No users found.</p>';
+      } else {
+        let table = `<table class="styled-user-table">
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+          </tr>`;
+        normalUsers.forEach(u => {
+          table += `<tr>
+            <td>${u.name || ''}</td>
+            <td>${u.email || ''}</td>
+          </tr>`;
+        });
+        table += '</table>';
+        document.getElementById('usersTable').innerHTML = table;
+      }
+      // Staff Table
+      if (staff.length === 0) {
+        document.getElementById('staffTable').innerHTML = '<p>No staff found.</p>';
+      } else {
+        let table = `<table class="styled-user-table">
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+          </tr>`;
+        staff.forEach(u => {
+          table += `<tr>
+            <td>${u.name || ''}</td>
+            <td>${u.email || ''}</td>
+          </tr>`;
+        });
+        table += '</table>';
+        document.getElementById('staffTable').innerHTML = table;
+      }
+    }
+    function renderLoansTable() {
+      const loans = JSON.parse(localStorage.getItem('staffLoans') || '[]');
+      const repayments = JSON.parse(localStorage.getItem('repayments') || '[]');
+
+      if (loans.length === 0) {
+        document.getElementById('loansTable').innerHTML = '<p>No loan requests yet.</p>';
+        return;
+      }
+
+      // Enhanced table with repayment information
+      let html = `
+        <div style="margin-bottom: 20px;">
+          <h3 style="color: #1a237e; margin-bottom: 15px;">Loan Management</h3>
+          <table class="styled-user-table" style="width: 100%; border-collapse: collapse;">
+            <tr style="background: #f1f3f4;">
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Name</th>
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Email</th>
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Amount (RWF)</th>
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Purpose</th>
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Date</th>
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Status</th>
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Repayment Status</th>
+              <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Action</th>
+            </tr>`;
+
+      loans.slice().reverse().forEach((l, idx) => {
+        const d = new Date(l.date);
+        let status = l.status || 'Pending';
+        let actionBtns = '';
+
+        // Calculate repayment status
+        const loanRepayments = repayments.filter(r => r.email === l.email && r.loanDate === l.date);
+        const paidAmount = loanRepayments.reduce((sum, r) => sum + Number(r.amount), 0);
+        const remaining = Number(l.amount) - paidAmount;
+        let repaymentStatus = 'N/A';
+        let repaymentColor = '#666';
+
+        if (status === 'Approved') {
+          if (remaining <= 0) {
+            repaymentStatus = 'Fully Paid';
+            repaymentColor = '#4caf50';
+          } else if (paidAmount > 0) {
+            repaymentStatus = `${paidAmount.toLocaleString()} / ${l.amount.toLocaleString()}`;
+            repaymentColor = '#ff9800';
+          } else {
+            repaymentStatus = 'Unpaid';
+            repaymentColor = '#f44336';
+          }
+        }
+
+        if (status === 'Pending') {
+          actionBtns = `
+            <button class='loan-approve-btn' data-idx='${loans.length-1-idx}' style="background: #4caf50; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-right: 5px;">Approve</button>
+            <button class='loan-reject-btn' data-idx='${loans.length-1-idx}' style="background: #f44336; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Reject</button>
+          `;
+        } else {
+          actionBtns = `<button onclick="viewLoanDetails('${l.email}', '${l.date}')" style="background: #2196f3; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">View Details</button>`;
+        }
+
+        html += `<tr style="border-bottom: 1px solid #ddd;">
+          <td style="padding: 12px; border: 1px solid #ddd;">${l.name || ''}</td>
+          <td style="padding: 12px; border: 1px solid #ddd;">${l.email || ''}</td>
+          <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold; color: #0077b6;">${Number(l.amount || 0).toLocaleString()}</td>
+          <td style="padding: 12px; border: 1px solid #ddd;">${l.reason || 'N/A'}</td>
+          <td style="padding: 12px; border: 1px solid #ddd;">${d.toLocaleDateString()}</td>
+          <td style="padding: 12px; border: 1px solid #ddd;">
+            <span style="padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; color: white; background: ${status === 'Approved' ? '#4caf50' : status === 'Rejected' ? '#f44336' : '#ff9800'};">${status}</span>
+          </td>
+          <td style="padding: 12px; border: 1px solid #ddd; color: ${repaymentColor}; font-weight: 600;">${repaymentStatus}</td>
+          <td style="padding: 12px; border: 1px solid #ddd;">${actionBtns}</td>
+        </tr>`;
+      });
+
+      html += '</table></div>';
+
+      // Add repayment summary section
+      if (repayments.length > 0) {
+        html += `
+          <div style="margin-top: 30px;">
+            <h3 style="color: #1a237e; margin-bottom: 15px;">Recent Repayments</h3>
+            <table class="styled-user-table" style="width: 100%; border-collapse: collapse;">
+              <tr style="background: #e8f5e8;">
+                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Name</th>
+                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Email</th>
+                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Payment Amount</th>
+                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Original Loan</th>
+                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Payment Date</th>
+                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Note</th>
+              </tr>`;
+
+        // Show last 10 repayments
+        const recentRepayments = repayments.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+
+        recentRepayments.forEach(r => {
+          const date = new Date(r.date);
+          html += `<tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 12px; border: 1px solid #ddd;">${r.name || ''}</td>
+            <td style="padding: 12px; border: 1px solid #ddd;">${r.email || ''}</td>
+            <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold; color: #4caf50;">${Number(r.amount || 0).toLocaleString()} RWF</td>
+            <td style="padding: 12px; border: 1px solid #ddd; color: #0077b6;">${Number(r.loanAmount || 0).toLocaleString()} RWF</td>
+            <td style="padding: 12px; border: 1px solid #ddd;">${date.toLocaleDateString()} ${date.toLocaleTimeString()}</td>
+            <td style="padding: 12px; border: 1px solid #ddd;">${r.reason || 'N/A'}</td>
+          </tr>`;
+        });
+
+        html += '</table></div>';
+      }
+
+      document.getElementById('loansTable').innerHTML = html;
+      // Add event listeners for approve/reject
+      document.querySelectorAll('.loan-approve-btn').forEach(btn => {
+        btn.onclick = function() {
+          updateLoanStatus(this.getAttribute('data-idx'), 'Approved');
+        };
+      });
+      document.querySelectorAll('.loan-reject-btn').forEach(btn => {
+        btn.onclick = function() {
+          updateLoanStatus(this.getAttribute('data-idx'), 'Rejected');
+        };
+      });
+    }
+
+    // Function to view detailed loan and repayment information
+    function viewLoanDetails(email, loanDate) {
+      try {
+        const loans = JSON.parse(localStorage.getItem('staffLoans') || '[]');
+        const repayments = JSON.parse(localStorage.getItem('repayments') || '[]');
+
+        const loan = loans.find(l => l.email === email && l.date === loanDate);
+        const loanRepayments = repayments.filter(r => r.email === email && r.loanDate === loanDate);
+
+        if (!loan) {
+          alert('❌ Loan not found. The loan may have been deleted or modified.');
+          return;
+        }
+
+        if (!email || !loanDate) {
+          alert('❌ Invalid loan information provided.');
+          return;
+        }
+
+      const paidAmount = loanRepayments.reduce((sum, r) => sum + Number(r.amount), 0);
+      const remaining = Number(loan.amount) - paidAmount;
+      const loanDateObj = new Date(loan.date);
+
+      let detailsHtml = `
+        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+          <div style="background: white; padding: 30px; border-radius: 12px; max-width: 800px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <h2 style="color: #1a237e; margin: 0;">Loan Details</h2>
+              <button onclick="closeLoanDetails()" style="background: #f44336; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;">✕ Close</button>
+            </div>
+
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+              <h3 style="color: #1a237e; margin-bottom: 15px;">Loan Information</h3>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <div><strong>Borrower:</strong> ${loan.name}</div>
+                <div><strong>Email:</strong> ${loan.email}</div>
+                <div><strong>Loan Amount:</strong> ${Number(loan.amount).toLocaleString()} RWF</div>
+                <div><strong>Purpose:</strong> ${loan.reason || 'N/A'}</div>
+                <div><strong>Date Requested:</strong> ${loanDateObj.toLocaleDateString()}</div>
+                <div><strong>Status:</strong> <span style="color: ${loan.status === 'Approved' ? '#4caf50' : '#ff9800'};">${loan.status}</span></div>
+                <div><strong>Amount Paid:</strong> <span style="color: #4caf50;">${paidAmount.toLocaleString()} RWF</span></div>
+                <div><strong>Remaining:</strong> <span style="color: ${remaining > 0 ? '#f44336' : '#4caf50'};">${remaining.toLocaleString()} RWF</span></div>
+              </div>
+            </div>`;
+
+      if (loanRepayments.length > 0) {
+        detailsHtml += `
+          <div style="background: #f0f8f0; padding: 20px; border-radius: 8px;">
+            <h3 style="color: #2e7d32; margin-bottom: 15px;">Repayment History</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr style="background: #e8f5e8;">
+                <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Payment Amount</th>
+                <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Date</th>
+                <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Note</th>
+                <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Status</th>
+              </tr>`;
+
+        loanRepayments.forEach(r => {
+          const repaymentDate = new Date(r.date);
+          detailsHtml += `
+            <tr style="border-bottom: 1px solid #ddd;">
+              <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; color: #4caf50;">${Number(r.amount).toLocaleString()} RWF</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${repaymentDate.toLocaleDateString()} ${repaymentDate.toLocaleTimeString()}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">${r.reason || 'N/A'}</td>
+              <td style="padding: 10px; border: 1px solid #ddd;">
+                <span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">${r.status}</span>
+              </td>
+            </tr>`;
+        });
+
+        detailsHtml += '</table>';
+      } else {
+        detailsHtml += `
+          <div style="background: #fff3e0; padding: 20px; border-radius: 8px; text-align: center; color: #e65100;">
+            <h3 style="margin-bottom: 10px;">No Repayments Yet</h3>
+            <p>This loan has not received any repayments.</p>
+          </div>`;
+      }
+
+      detailsHtml += `
+          </div>
+        </div>`;
+
+        // Create and show modal
+        const existingModal = document.getElementById('loanDetailsModal');
+        if (existingModal) {
+          existingModal.remove();
+        }
+
+        const modal = document.createElement('div');
+        modal.id = 'loanDetailsModal';
+        modal.innerHTML = detailsHtml;
+
+        // Add click outside to close
+        modal.addEventListener('click', function(e) {
+          if (e.target === modal) {
+            closeLoanDetails();
+          }
+        });
+
+        document.body.appendChild(modal);
+
+      } catch (error) {
+        console.error('Error displaying loan details:', error);
+        alert('❌ Error loading loan details. Please try again.');
+      }
+    }
+
+    function closeLoanDetails() {
+      try {
+        const modal = document.getElementById('loanDetailsModal');
+        if (modal) {
+          modal.remove();
+        }
+      } catch (error) {
+        console.error('Error closing modal:', error);
+      }
+    }
+    function updateLoanStatus(idx, newStatus) {
+      let loans = JSON.parse(localStorage.getItem('staffLoans') || '[]');
+      idx = parseInt(idx);
+      if (loans[idx]) {
+        loans[idx].status = newStatus;
+        localStorage.setItem('staffLoans', JSON.stringify(loans));
+        // --- Sync with user's own loans array ---
+        const loan = loans[idx];
+        if (loan && loan.email) {
+          let userLoans = JSON.parse(localStorage.getItem('loans') || '[]');
+          // Find the matching loan by email, amount, date, and status not yet set
+          const userLoanIdx = userLoans.findIndex(l => l.email === loan.email && l.amount == loan.amount && l.date === loan.date);
+          if (userLoanIdx !== -1) {
+            userLoans[userLoanIdx].status = newStatus;
+            localStorage.setItem('loans', JSON.stringify(userLoans));
+          }
+        }
+        renderLoansTable();
+        // Trigger storage event for other tabs (user dashboard)
+        localStorage.setItem('loansStatusUpdate', Date.now().toString());
+      }
+    }
+    // Real-time update for loans table
+    window.addEventListener('storage', function(e) {
+      if ((e.key === 'staffLoans' || e.key === 'loansStatusUpdate') && document.getElementById('loansSection').style.display !== 'none') {
+        renderLoansTable();
+      }
+    });
+    // Account Table Rendering
+    function renderAccountTable() {
+      // Get all contributions
+      const contribs = JSON.parse(localStorage.getItem('staffContributions') || '[]');
+      // Get all loans
+      const loans = JSON.parse(localStorage.getItem('staffLoans') || '[]');
+      // Get manual adjustments
+      const manualAdjustments = JSON.parse(localStorage.getItem('manualAdjustments') || '[]');
+      // Calculate total
+      let total = 0;
+      total += contribs.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+      // Subtract all approved loans
+      total -= loans.filter(l => l.status === 'Approved').reduce((sum, l) => sum + Number(l.amount || 0), 0);
+      // Add back all repaid loans (assuming l.repaid === true)
+      total += loans.filter(l => l.status === 'Approved' && l.repaid).reduce((sum, l) => sum + Number(l.amount || 0), 0);
+      // Apply manual adjustments
+      total += manualAdjustments.reduce((sum, adj) => sum + Number(adj.amount || 0), 0);
+      // Table HTML
+      let table = `<table class="styled-user-table" style="max-width:420px;">
+        <tr><th colspan="2">Account Balance</th></tr>
+        <tr><td style="font-weight:600;">Total Available</td><td style="font-size:1.2rem; font-weight:700; color:#0077b6;">${total.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})} RWF</td></tr>
+      </table>`;
+      // Manual adjustment form
+      table += `<form id="manualAdjustForm" style="margin-top:18px;">
+        <table class="styled-user-table" style="max-width:420px;">
+          <tr><th colspan="2">Manual Adjustment</th></tr>
+          <tr>
+            <td><input type="number" id="manualAmount" step="0.01" min="0" placeholder="Amount" style="width:120px; padding:6px; border-radius:6px; border:1px solid #e3eaf5;"></td>
+            <td>
+              <select id="manualType" style="padding:6px; border-radius:6px; border:1px solid #e3eaf5;">
+                <option value="add">Add</option>
+                <option value="deduct">Deduct</option>
+              </select>
+              <button type="submit" style="margin-left:10px; padding:6px 18px; background:#0077b6; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer;">Submit</button>
+            </td>
+          </tr>
+        </table>
+      </form>`;
+      document.getElementById('accountTable').innerHTML = table;
+      // Manual adjustment handler
+      document.getElementById('manualAdjustForm').onsubmit = function(e) {
+        e.preventDefault();
+        const amt = parseFloat(document.getElementById('manualAmount').value);
+        const type = document.getElementById('manualType').value;
+        if (!isNaN(amt) && amt > 0) {
+          let adjustments = JSON.parse(localStorage.getItem('manualAdjustments') || '[]');
+          adjustments.push({ amount: type === 'add' ? amt : -amt, date: new Date().toISOString() });
+          localStorage.setItem('manualAdjustments', JSON.stringify(adjustments));
+          renderAccountTable();
+          // Trigger storage event for other tabs
+          localStorage.setItem('accountBalanceUpdate', Date.now().toString());
+          document.getElementById('manualAmount').value = '';
+        }
+      };
+    }
+    // Manual adjustment function for the button in HTML
+    function addManualAdjustment() {
+      const amount = parseFloat(document.getElementById('adjustmentAmount').value);
+      const reason = document.getElementById('adjustmentReason').value.trim();
+
+      if (isNaN(amount) || amount === 0) {
+        alert('Please enter a valid amount.');
+        return;
+      }
+
+      if (!reason) {
+        alert('Please enter a reason for the adjustment.');
+        return;
+      }
+
+      let adjustments = JSON.parse(localStorage.getItem('manualAdjustments') || '[]');
+      adjustments.push({
+        amount: amount,
+        reason: reason,
+        date: new Date().toISOString(),
+        by: 'staff'
+      });
+      localStorage.setItem('manualAdjustments', JSON.stringify(adjustments));
+
+      // Trigger account table re-render
+      renderAccountTable();
+      localStorage.setItem('accountBalanceUpdate', Date.now().toString());
+
+      // Clear form
+      document.getElementById('adjustmentAmount').value = '';
+      document.getElementById('adjustmentReason').value = '';
+
+      alert('Manual adjustment added successfully!');
+    }
+    // Real-time update for account table
+    window.addEventListener('storage', function(e) {
+      if ([
+        'staffContributions',
+        'staffLoans',
+        'manualAdjustments',
+        'accountBalanceUpdate',
+        'loansStatusUpdate'
+      ].includes(e.key) && document.getElementById('accountSection').style.display !== 'none') {
+        renderAccountTable();
+      }
+
+      // Real-time update for messages
+      if (e.key === 'enhancedMessages' && document.getElementById('messagingSection').style.display !== 'none') {
+        loadStaffMessageHistory();
+      }
+    });
+    // --- Report Section Logic ---
+    function renderReportSection() {
+      // The report buttons are already in the HTML, just need to set up their click handlers
+      const reportUsersBtn = document.getElementById('reportUsersBtn');
+      const reportContribsBtn = document.getElementById('reportContribsBtn');
+      const reportLoansBtn = document.getElementById('reportLoansBtn');
+      const reportAccountBtn = document.getElementById('reportAccountBtn');
+
+      // If the buttons don't exist, create them
+      if (!reportUsersBtn) {
+        const reportButtonsContainer = document.querySelector('#reportSection > div:first-of-type');
+        if (reportButtonsContainer) {
+          reportButtonsContainer.innerHTML = `
+            <button class="report-download-btn" id="reportUsersBtn">Users Report</button>
+            <button class="report-download-btn" id="reportContribsBtn">Contributions Report</button>
+            <button class="report-download-btn" id="reportLoansBtn">Loans Report</button>
+            <button class="report-download-btn" id="reportAccountBtn">Account Report</button>
+          `;
+        }
+      }
+
+      // Set up click handlers
+      const usersBtn = document.getElementById('reportUsersBtn') || document.querySelector('button[onclick="renderUsersReport()"]');
+      const contribsBtn = document.getElementById('reportContribsBtn') || document.querySelector('button[onclick="renderContribsReport()"]');
+      const loansBtn = document.getElementById('reportLoansBtn') || document.querySelector('button[onclick="renderLoansReport()"]');
+      const accountBtn = document.getElementById('reportAccountBtn') || document.querySelector('button[onclick="renderAccountReport()"]');
+
+      if (usersBtn) usersBtn.onclick = renderUsersReport;
+      if (contribsBtn) contribsBtn.onclick = renderContribsReport;
+      if (loansBtn) loansBtn.onclick = renderLoansReport;
+      if (accountBtn) accountBtn.onclick = renderAccountReport;
+
+      // Show Users report by default
+      renderUsersReport();
+    }
+    function downloadCSV(filename, rows) {
+      if (!rows || !rows.length) return;
+      const process = v => '"' + String(v).replace(/"/g, '""') + '"';
+      const csv = rows.map(r => r.map(process).join(',')).join('\r\n');
+      const blob = new Blob([csv], {type: 'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function renderUsersReport() {
+      const users = JSON.parse(localStorage.getItem('users') || '[]').filter(u => u.status && u.status.toLowerCase() === 'approved');
+      let html = `<h3>Approved Users</h3>`;
+      if (users.length === 0) {
+        html += '<p>No approved users found.</p>';
+      } else {
+        html += `<table class="styled-user-table"><tr><th>Name</th><th>Email</th><th>Role</th></tr>`;
+        users.forEach(u => {
+          html += `<tr><td>${u.name || ''}</td><td>${u.email || ''}</td><td>${u.role || 'user'}</td></tr>`;
+        });
+        html += '</table>';
+        // CSV
+        const rows = [["Name","Email","Role"]].concat(users.map(u => [u.name||'',u.email||'',u.role||'user']));
+        html += `<button class="report-download-btn" style="margin-top:10px;" onclick='downloadCSV("users_report.csv", ${JSON.stringify(rows)})'>Download CSV</button>`;
+      }
+      document.getElementById('reportContent').innerHTML = html;
+    }
+    function renderContribsReport() {
+      const contribs = JSON.parse(localStorage.getItem('staffContributions') || '[]');
+      let html = `<h3>All Contributions</h3>`;
+      if (contribs.length === 0) {
+        html += '<p>No contributions found.</p>';
+      } else {
+        html += `<table class="styled-user-table"><tr><th>Name</th><th>Email</th><th>Year</th><th>Month</th><th>Amount</th><th>Date</th><th>Time</th></tr>`;
+        const rows = [["Name","Email","Year","Month","Amount","Date","Time"]];
+        contribs.slice().reverse().forEach(c => {
+          const d = new Date(c.date);
+          html += `<tr><td>${c.name||''}</td><td>${c.email||''}</td><td>${c.year||''}</td><td>${c.month||''}</td><td>${c.amount||''}</td><td>${d.toLocaleDateString()}</td><td>${d.toLocaleTimeString()}</td></tr>`;
+          rows.push([c.name||'',c.email||'',c.year||'',c.month||'',c.amount||'',d.toLocaleDateString(),d.toLocaleTimeString()]);
+        });
+        html += '</table>';
+        html += `<button class="report-download-btn" style="margin-top:10px;" onclick='downloadCSV("contributions_report.csv", ${JSON.stringify(rows)})'>Download CSV</button>`;
+      }
+      document.getElementById('reportContent').innerHTML = html;
+    }
+    function renderLoansReport() {
+      const loans = JSON.parse(localStorage.getItem('staffLoans') || '[]');
+      let html = `<h3>Loans Report</h3>`;
+      if (loans.length === 0) {
+        html += '<p>No loan records found.</p>';
+        document.getElementById('reportContent').innerHTML = html;
+        return;
+      }
+      // All
+      html += `<h4>All Requests</h4>`;
+      html += loansTable(loans);
+      html += downloadBtn('all_loans_report.csv', loans);
+      // Approved
+      const approved = loans.filter(l => l.status === 'Approved');
+      html += `<h4>Approved Loans</h4>`;
+      html += loansTable(approved);
+      html += downloadBtn('approved_loans_report.csv', approved);
+      // Rejected
+      const rejected = loans.filter(l => l.status === 'Rejected');
+      html += `<h4>Rejected Loans</h4>`;
+      html += loansTable(rejected);
+      html += downloadBtn('rejected_loans_report.csv', rejected);
+      // Repaid
+      const repaid = loans.filter(l => l.status === 'Approved' && l.repaid);
+      html += `<h4>Repaid Loans</h4>`;
+      html += loansTable(repaid);
+      html += downloadBtn('repaid_loans_report.csv', repaid);
+      // Not repaid
+      const notRepaid = loans.filter(l => l.status === 'Approved' && !l.repaid);
+      html += `<h4>Not Repaid Loans</h4>`;
+      html += loansTable(notRepaid);
+      html += downloadBtn('not_repaid_loans_report.csv', notRepaid);
+      document.getElementById('reportContent').innerHTML = html;
+      function loansTable(arr) {
+        if (!arr.length) return '<p>None.</p>';
+        let t = `<table class="styled-user-table"><tr><th>Name</th><th>Email</th><th>Amount</th><th>Date</th><th>Status</th><th>Repaid</th></tr>`;
+        arr.forEach(l => {
+          const d = new Date(l.date);
+          t += `<tr><td>${l.name||''}</td><td>${l.email||''}</td><td>${l.amount||''}</td><td>${d.toLocaleDateString()}</td><td>${l.status||'Pending'}</td><td>${l.repaid?'Yes':'No'}</td></tr>`;
+        });
+        t += '</table>';
+        return t;
+      }
+      function downloadBtn(filename, arr) {
+        if (!arr.length) return '';
+        const rows = [["Name","Email","Amount","Date","Status","Repaid"]].concat(arr.map(l => {
+          const d = new Date(l.date);
+          return [l.name||'',l.email||'',l.amount||'',d.toLocaleDateString(),l.status||'Pending',l.repaid?'Yes':'No'];
+        }));
+        return `<button class="report-download-btn" style="margin-top:10px; margin-bottom:18px;" onclick='downloadCSV("${filename}", ${JSON.stringify(rows)})'>Download CSV</button>`;
+      }
+    }
+    function renderAccountReport() {
+      // Get all contributions
+      const contribs = JSON.parse(localStorage.getItem('staffContributions') || '[]');
+      // Get all loans
+      const loans = JSON.parse(localStorage.getItem('staffLoans') || '[]');
+      // Get manual adjustments
+      const manualAdjustments = JSON.parse(localStorage.getItem('manualAdjustments') || '[]');
+      // Calculate total
+      let total = 0;
+      total += contribs.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+      total -= loans.filter(l => l.status === 'Approved').reduce((sum, l) => sum + Number(l.amount || 0), 0);
+      total += loans.filter(l => l.status === 'Approved' && l.repaid).reduce((sum, l) => sum + Number(l.amount || 0), 0);
+      total += manualAdjustments.reduce((sum, adj) => sum + Number(adj.amount || 0), 0);
+      let html = `<h3>Account Report</h3>`;
+      html += `<table class="styled-user-table" style="max-width:420px;"><tr><th colspan="2">Current Balance</th></tr><tr><td style="font-weight:600;">Total Available</td><td style="font-size:1.2rem; font-weight:700; color:#0077b6;">${total.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})} RWF</td></tr></table>`;
+      // Fund usage history
+      html += `<h4 style="margin-top:24px;">Fund Usage History</h4>`;
+      let rows = [["Type","Amount","Date","Details"]];
+      let history = [];
+      contribs.forEach(c => history.push({type:'Contribution', amount:c.amount, date:c.date, details:`By ${c.name||''}` }));
+      loans.forEach(l => {
+        if (l.status === 'Approved') history.push({type:'Loan Out', amount:-l.amount, date:l.date, details:`To ${l.name||''}`});
+        if (l.status === 'Approved' && l.repaid) history.push({type:'Loan Repaid', amount:l.amount, date:l.date, details:`By ${l.name||''}`});
+      });
+      manualAdjustments.forEach(adj => history.push({type:'Manual Adj', amount:adj.amount, date:adj.date, details:''}));
+      history.sort((a,b)=>new Date(a.date)-new Date(b.date));
+      html += `<table class="styled-user-table"><tr><th>Type</th><th>Amount</th><th>Date</th><th>Details</th></tr>`;
+      history.forEach(h => {
+        const d = new Date(h.date);
+        html += `<tr><td>${h.type}</td><td>${Number(h.amount).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${d.toLocaleDateString()}</td><td>${h.details}</td></tr>`;
+        rows.push([h.type, h.amount, d.toLocaleDateString(), h.details]);
+      });
+      html += '</table>';
+      html += `<button class="report-download-btn" style="margin-top:10px;" onclick='downloadCSV("account_history_report.csv", ${JSON.stringify(rows)})'>Download CSV</button>`;
+      document.getElementById('reportContent').innerHTML = html;
+    }
+    // Render Approve Users Table
+    function renderApproveUsersTable() {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      if (!Array.isArray(users) || users.length === 0) {
+        document.getElementById('approveUsersTable').innerHTML = '<p style="color:#e74c3c;">No users found in the system. (Check registration process or localStorage data.)</p>';
+        return;
+      }
+      // Treat users with missing status as pending
+      const pending = users.filter(u => !u.status || u.status.toLowerCase() === 'pending');
+      let html = '';
+      if (pending.length === 0) {
+        html = '<p>No users pending approval.</p>';
+      } else {
+        html = `<table class="styled-user-table"><tr><th>Name</th><th>Email</th><th>Action</th></tr>`;
+        pending.forEach(u => {
+          html += `<tr><td>${u.name || ''}</td><td>${u.email || ''}</td><td><button class='btn-approve' data-email='${u.email}'>Approve</button> <button class='btn-reject' data-email='${u.email}'>Reject</button></td></tr>`;
+        });
+        html += '</table>';
+      }
+      document.getElementById('approveUsersTable').innerHTML = html;
+      // Add event listeners
+      document.querySelectorAll('#approveUsersTable .btn-approve').forEach(btn => {
+        btn.onclick = function() {
+          const email = this.getAttribute('data-email');
+          updateUserStatusByEmail(email, 'approved');
+        };
+      });
+      document.querySelectorAll('#approveUsersTable .btn-reject').forEach(btn => {
+        btn.onclick = function() {
+          const email = this.getAttribute('data-email');
+          updateUserStatusByEmail(email, 'rejected');
+        };
+      });
+    }
+    function updateUserStatusByEmail(email, status) {
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+      const idx = users.findIndex(u => u.email === email);
+      if (idx !== -1) {
+        users[idx].status = status.toLowerCase(); // Always set to lowercase for login compatibility
+        localStorage.setItem('users', JSON.stringify(users));
+        renderApproveUsersTable();
+        renderUsersTable();
+      }
+    }
+    // Enhanced messaging functions for staff
+    function updateStaffRecipientOptions() {
+      const recipientType = document.getElementById('staffMessageRecipientType').value;
+      const specificSelect = document.getElementById('staffSpecificRecipient');
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+      specificSelect.innerHTML = '<option value="">Choose recipient...</option>';
+
+      if (recipientType === 'user') {
+        const regularUsers = users.filter(u => u.role === 'user' || !u.role);
+        regularUsers.forEach(user => {
+          specificSelect.innerHTML += `<option value="${user.email}">${user.name} (${user.email})</option>`;
+        });
+      } else if (recipientType === 'staff') {
+        const staffMembers = users.filter(u => u.role === 'staff');
+        const currentStaff = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+        staffMembers.forEach(staff => {
+          if (staff.email !== currentStaff.email) { // Don't include self
+            specificSelect.innerHTML += `<option value="${staff.email}">${staff.name} (${staff.email})</option>`;
+          }
+        });
+      } else if (recipientType === 'admin') {
+        const adminUsers = users.filter(u => u.role === 'admin');
+        if (adminUsers.length === 0) {
+          specificSelect.innerHTML += '<option value="admin@system">System Admin</option>';
+        } else {
+          adminUsers.forEach(admin => {
+            specificSelect.innerHTML += `<option value="${admin.email}">${admin.name} (${admin.email})</option>`;
+          });
+        }
+      }
+    }
+
+    function sendStaffMessage() {
+      const currentStaff = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+      const recipientType = document.getElementById('staffMessageRecipientType').value;
+      const specificRecipient = document.getElementById('staffSpecificRecipient').value;
+      const subject = document.getElementById('staffMessageSubject').value.trim();
+      const message = document.getElementById('staffMessageText').value.trim();
+
+      if (!specificRecipient) {
+        alert('Please select a recipient.');
+        return;
+      }
+
+      if (!subject) {
+        alert('Please enter a subject.');
+        return;
+      }
+
+      if (!message) {
+        alert('Please enter a message.');
+        return;
+      }
+
+      // Get recipient name
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const recipient = users.find(u => u.email === specificRecipient);
+      const recipientName = recipient ? recipient.name : specificRecipient;
+
+      // Create enhanced message object
+      const enhancedMessages = JSON.parse(localStorage.getItem('enhancedMessages') || '[]');
+      const newMessage = {
+        id: Date.now().toString(),
+        from: currentStaff.email,
+        fromName: currentStaff.name,
+        fromRole: 'staff',
+        to: specificRecipient,
+        toName: recipientName,
+        toRole: recipientType,
+        subject: subject,
+        message: message,
+        date: new Date().toISOString(),
+        read: false,
+        threadId: Date.now().toString()
+      };
+
+      enhancedMessages.push(newMessage);
+      localStorage.setItem('enhancedMessages', JSON.stringify(enhancedMessages));
+
+      // Trigger storage event for real-time updates
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'enhancedMessages',
+        newValue: JSON.stringify(enhancedMessages)
+      }));
+
+      alert(`Message sent to ${recipientName}!`);
+
+      // Clear form
+      document.getElementById('staffMessageSubject').value = '';
+      document.getElementById('staffMessageText').value = '';
+      document.getElementById('staffSpecificRecipient').value = '';
+
+      // Refresh message history
+      loadStaffMessageHistory();
+    }
+
+    function loadStaffMessageHistory() {
+      const currentStaff = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+      const enhancedMessages = JSON.parse(localStorage.getItem('enhancedMessages') || '[]');
+      const staffMessages = enhancedMessages.filter(msg =>
+        msg.from === currentStaff.email || msg.to === currentStaff.email
+      ).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const inbox = document.getElementById('staffMessageInbox');
+
+      if (staffMessages.length === 0) {
+        inbox.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">No messages yet.</div>';
+        return;
+      }
+
+      let html = '';
+      staffMessages.forEach(msg => {
+        const isOutgoing = msg.from === currentStaff.email;
+        const otherParty = isOutgoing ? msg.toName : msg.fromName;
+        const date = new Date(msg.date).toLocaleString();
+
+        html += `
+          <div class="message-item" style="border-bottom: 1px solid #eee; padding: 15px; ${!msg.read && !isOutgoing ? 'background: #f0f8ff;' : ''}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div style="font-weight: bold; color: ${isOutgoing ? '#007bff' : '#28a745'};">
+                ${isOutgoing ? 'To: ' + otherParty : 'From: ' + otherParty} (${isOutgoing ? msg.toRole : msg.fromRole})
+              </div>
+              <div style="font-size: 12px; color: #666;">${date}</div>
+            </div>
+            <div style="font-weight: bold; margin-bottom: 5px;">${msg.subject}</div>
+            <div style="color: #333; line-height: 1.4;">${msg.message}</div>
+            ${!isOutgoing && !msg.read ? '<div style="margin-top: 10px;"><button onclick="markStaffMessageAsRead(\'' + msg.id + '\')" style="background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;">Mark as Read</button></div>' : ''}
+            ${!isOutgoing ? '<div style="margin-top: 10px;"><button onclick="replyToStaffMessage(\'' + msg.id + '\')" style="background: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;">Reply</button></div>' : ''}
+          </div>
+        `;
+      });
+
+      inbox.innerHTML = html;
+    }
+
+    function markStaffMessageAsRead(messageId) {
+      const enhancedMessages = JSON.parse(localStorage.getItem('enhancedMessages') || '[]');
+      const messageIndex = enhancedMessages.findIndex(msg => msg.id === messageId);
+
+      if (messageIndex !== -1) {
+        enhancedMessages[messageIndex].read = true;
+        localStorage.setItem('enhancedMessages', JSON.stringify(enhancedMessages));
+        loadStaffMessageHistory();
+      }
+    }
+
+    function replyToStaffMessage(messageId) {
+      const enhancedMessages = JSON.parse(localStorage.getItem('enhancedMessages') || '[]');
+      const originalMessage = enhancedMessages.find(msg => msg.id === messageId);
+
+      if (originalMessage) {
+        // Set recipient type and specific recipient
+        document.getElementById('staffMessageRecipientType').value = originalMessage.fromRole;
+        updateStaffRecipientOptions();
+
+        setTimeout(() => {
+          document.getElementById('staffSpecificRecipient').value = originalMessage.from;
+          document.getElementById('staffMessageSubject').value = 'Re: ' + originalMessage.subject;
+          document.getElementById('staffMessageText').focus();
+        }, 100);
+      }
+    }
+
+    // Legacy function for backward compatibility
+    function renderMessagingBox() {
+      updateStaffRecipientOptions();
+      loadStaffMessageHistory();
+    }
+    // Sidebar navigation logic
+    function hideAllSections() {
+      document.getElementById('homeSummary').style.display = 'none';
+      document.getElementById('contributionsSection').style.display = 'none';
+      document.getElementById('usersSection'). style.display = 'none';
+      document.getElementById('loansSection').style.display = 'none';
+      document.getElementById('approveSection').style.display = 'none';
+      document.getElementById('messagingSection').style.display = 'none';
+      document.getElementById('accountSection').style.display = 'none';
+      document.getElementById('reportSection').style.display = 'none';
+      document.getElementById('aiSection').style.display = 'none';
+    }
+    document.querySelectorAll('.sidebar a').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        hideAllSections();
+        document.querySelectorAll('.sidebar a').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+        // Scroll to top for better UX
+        document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+        if (this.classList.contains('home-link')) {
+          document.getElementById('homeSummary').style.display = '';
+          document.querySelector('.main h1').textContent = 'Welcome Staff';
+          document.getElementById('mainFooter').style.display = '';
+        } else if (this.classList.contains('contrib-link')) {
+          document.getElementById('contributionsSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'Contributions';
+          document.getElementById('mainFooter').style.display = 'none';
+        } else if (this.classList.contains('users-link')) {
+          document.getElementById('usersSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'Users';
+          renderUsersTable();
+          document.getElementById('mainFooter').style.display = 'none';
+        } else if (this.classList.contains('loans-link')) {
+          document.getElementById('loansSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'Loans';
+          renderLoansTable();
+          document.getElementById('mainFooter').style.display = 'none';
+        } else if (this.classList.contains('approve-link')) {
+          document.getElementById('approveSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'Approve Users';
+          renderApproveUsersTable();
+          document.getElementById('mainFooter').style.display = 'none';
+        } else if (this.classList.contains('msg-link')) {
+          document.getElementById('messagingSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'Messaging';
+          updateStaffRecipientOptions();
+          loadStaffMessageHistory();
+          document.getElementById('mainFooter').style.display = 'none';
+        } else if (this.classList.contains('account-link')) {
+          document.getElementById('accountSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'Account';
+          renderAccountTable();
+          document.getElementById('mainFooter').style.display = 'none';
+        } else if (this.classList.contains('report-link')) {
+          document.getElementById('reportSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'Report';
+          renderReportSection();
+          document.getElementById('mainFooter').style.display = 'none';
+        } else if (this.classList.contains('ai-link')) {
+          document.getElementById('aiSection').style.display = '';
+          document.querySelector('.main h1').textContent = 'AI Advisory';
+          document.getElementById('mainFooter').style.display = 'none';
+          document.getElementById('aiTable').innerHTML = '<iframe src="indexAI.html" style="width:100%;min-height:700px;border:none;"></iframe>';
+        }
+      });
+    });
+    // --- Hash-based navigation for direct links ---
+    function showSectionFromHash() {
+      const hash = window.location.hash.replace('#', '');
+      if (!hash) return;
+      hideAllSections();
+      document.querySelectorAll('.sidebar a').forEach(l => l.classList.remove('active'));
+      let sectionMap = {
+        home: 'homeSummary',
+        users: 'usersSection',
+        contributions: 'contributionsSection',
+        loans: 'loansSection',
+        approve: 'approveSection',
+        messaging: 'messagingSection',
+        account: 'accountSection',
+        report: 'reportSection',
+        ai: 'aiSection'
+      };
+      let sidebarMap = {
+        home: '.home-link',
+        users: '.users-link',
+        contributions: '.contrib-link',
+        loans: '.loans-link',
+        approve: '.approve-link',
+        messaging: '.msg-link',
+        account: '.account-link',
+        report: '.report-link',
+        ai: '.ai-link'
+      };
+      if (sectionMap[hash]) {
+        document.getElementById(sectionMap[hash]).style.display = '';
+        document.querySelector(sidebarMap[hash]).classList.add('active');
+        document.querySelector('.main h1').textContent =
+          hash.charAt(0).toUpperCase() + hash.slice(1).replace('Section', '');
+        if (hash === 'users') renderUsersTable();
+        if (hash === 'loans') renderLoansTable();
+        if (hash === 'account') renderAccountTable();
+        if (hash === 'report') renderReportSection();
+        if (hash === 'ai') document.getElementById('aiTable').innerHTML = '<iframe src="indexAI.html" style="width:100%;min-height:700px;border:none;display:block;"></iframe>';
+        document.getElementById('mainFooter').style.display = (hash === 'home') ? '' : 'none';
+      }
+    }
+    window.addEventListener('hashchange', showSectionFromHash);
+    showSectionFromHash();
+  </script>
+</body>
+</html>

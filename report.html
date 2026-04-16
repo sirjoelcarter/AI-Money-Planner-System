@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Staff Report</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Staff Dashboard</h2>
+    <a href="staff_dashboard.html">Home</a>
+    <a href="users_list.html">Users</a>
+    <a href="contributions.html">Contributions</a>
+    <a href="loans.html">Loans</a>
+    <a href="approve_users.html">Approve Users</a>
+    <a href="messaging.html">Messaging</a>
+    <a href="account.html">Account</a>
+    <a href="report.html" class="report-link">Report</a>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </div>
+  <div class="main-content">
+    <div class="report-header">
+      <h2>System Financial Report</h2>
+      <div class="export-buttons">
+        <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+        <button class="export-btn pdf-btn" onclick="exportPDF()">Export PDF</button>
+      </div>
+    </div>
+
+    <!-- Overview Section -->
+    <div class="report-box overview-section">
+      <h3>Financial Overview</h3>
+      <div class="overview-grid">
+        <div class="overview-card">
+          <div class="overview-value" id="totalContributions">0</div>
+          <div class="overview-label">Total Contributions (RWF)</div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-value" id="totalLoans">0</div>
+          <div class="overview-label">Total Loans Given (RWF)</div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-value" id="totalPaid">0</div>
+          <div class="overview-label">Total Paid Loans (RWF)</div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-value" id="remaining">0</div>
+          <div class="overview-label">Remaining Balance (RWF)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-container">
+      <!-- Activity Distribution -->
+      <div class="report-box chart-box">
+        <h3>Activity Distribution</h3>
+        <div class="chart-wrapper">
+          <canvas id="activityChart" width="400" height="400"></canvas>
+        </div>
+        <div class="chart-legend" id="activityLegend"></div>
+      </div>
+
+      <!-- Financial Flow -->
+      <div class="report-box chart-box">
+        <h3>Financial Flow</h3>
+        <div class="chart-wrapper">
+          <canvas id="financialChart" width="400" height="400"></canvas>
+        </div>
+        <div class="chart-legend" id="financialLegend"></div>
+      </div>
+    </div>
+
+    <!-- Monthly Activity Trend -->
+    <div class="report-box">
+      <h3>Monthly Activity Trend</h3>
+      <div class="chart-wrapper-large">
+        <canvas id="monthlyChart" width="800" height="400"></canvas>
+      </div>
+    </div>
+
+    <!-- Detailed Tables -->
+    <div class="tables-container">
+      <div class="report-box">
+        <h3>Contributions Per User</h3>
+        <div class="table-wrapper">
+          <table id="contributionTable">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Total Contributions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="report-box">
+        <h3>Loans Per User</h3>
+        <div class="table-wrapper">
+          <table id="loanTable">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Total Loans</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="report-box">
+        <h3>Loan Payments Per User</h3>
+        <div class="table-wrapper">
+          <table id="repaymentTable">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Paid Amount</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let activityChart, financialChart, monthlyChart;
+    let reportData = {};
+
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    function loadData() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const contributions = JSON.parse(localStorage.getItem("contributions") || "[]");
+      const loans = JSON.parse(localStorage.getItem("loans") || "[]");
+      const repayments = JSON.parse(localStorage.getItem("repayments") || "[]");
+
+      reportData = {
+        users,
+        contributions,
+        loans,
+        repayments,
+        totalContrib: contributions.reduce((sum, c) => sum + Number(c.amount), 0),
+        totalLoans: loans.reduce((sum, l) => sum + Number(l.amount), 0),
+        totalPaid: repayments.reduce((sum, r) => sum + Number(r.amount), 0)
+      };
+
+      reportData.remaining = reportData.totalContrib - reportData.totalLoans + reportData.totalPaid;
+    }
+
+    function updateOverview() {
+      document.getElementById("totalContributions").textContent = reportData.totalContrib.toLocaleString();
+      document.getElementById("totalLoans").textContent = reportData.totalLoans.toLocaleString();
+      document.getElementById("totalPaid").textContent = reportData.totalPaid.toLocaleString();
+      document.getElementById("remaining").textContent = reportData.remaining.toLocaleString();
+    }
+
+    function createActivityChart() {
+      const ctx = document.getElementById('activityChart').getContext('2d');
+
+      if (activityChart) {
+        activityChart.destroy();
+      }
+
+      const data = {
+        labels: ['Contributions', 'Loans Given', 'Loan Payments'],
+        datasets: [{
+          data: [reportData.totalContrib, reportData.totalLoans, reportData.totalPaid],
+          backgroundColor: [
+            '#4CAF50',  // Green for contributions
+            '#FF9800',  // Orange for loans
+            '#2196F3'   // Blue for payments
+          ],
+          borderColor: [
+            '#45a049',
+            '#f57c00',
+            '#1976d2'
+          ],
+          borderWidth: 2
+        }]
+      };
+
+      activityChart = new Chart(ctx, {
+        type: 'pie',
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 20,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = ((value / total) * 100).toFixed(1);
+                  return `${context.label}: ${value.toLocaleString()} RWF (${percentage}%)`;
+                }
+              }
+            }
+          },
+          onClick: function(event, elements) {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const labels = ['Contributions', 'Loans', 'Payments'];
+              alert(`Clicked on ${labels[index]} section`);
+            }
+          }
+        }
+      });
+    }
+
+    function createFinancialChart() {
+      const ctx = document.getElementById('financialChart').getContext('2d');
+
+      if (financialChart) {
+        financialChart.destroy();
+      }
+
+      const inflow = reportData.totalContrib + reportData.totalPaid;
+      const outflow = reportData.totalLoans;
+      const balance = reportData.remaining;
+
+      const data = {
+        labels: ['Money In', 'Money Out', 'Current Balance'],
+        datasets: [{
+          data: [inflow, outflow, Math.abs(balance)],
+          backgroundColor: [
+            '#4CAF50',  // Green for money in
+            '#F44336',  // Red for money out
+            balance >= 0 ? '#2196F3' : '#FF9800'  // Blue for positive balance, orange for negative
+          ],
+          borderColor: [
+            '#45a049',
+            '#d32f2f',
+            balance >= 0 ? '#1976d2' : '#f57c00'
+          ],
+          borderWidth: 2
+        }]
+      };
+
+      financialChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 20,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed;
+                  return `${context.label}: ${value.toLocaleString()} RWF`;
+                }
+              }
+            }
+          },
+          onClick: function(event, elements) {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const labels = ['Money In', 'Money Out', 'Current Balance'];
+              alert(`Clicked on ${labels[index]} section`);
+            }
+          }
+        }
+      });
+    }
+
+    function createMonthlyChart() {
+      const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+      if (monthlyChart) {
+        monthlyChart.destroy();
+      }
+
+      // Generate monthly data for the last 12 months
+      const months = [];
+      const contributionData = [];
+      const loanData = [];
+      const paymentData = [];
+
+      for (let i = 11; i >= 0; i--) {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        months.push(date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
+
+        // Calculate totals for this month
+        const monthContribs = reportData.contributions.filter(c => {
+          const contribDate = new Date(c.date || Date.now());
+          const contribKey = `${contribDate.getFullYear()}-${String(contribDate.getMonth() + 1).padStart(2, '0')}`;
+          return contribKey === monthKey;
+        }).reduce((sum, c) => sum + Number(c.amount), 0);
+
+        const monthLoans = reportData.loans.filter(l => {
+          const loanDate = new Date(l.date || Date.now());
+          const loanKey = `${loanDate.getFullYear()}-${String(loanDate.getMonth() + 1).padStart(2, '0')}`;
+          return loanKey === monthKey;
+        }).reduce((sum, l) => sum + Number(l.amount), 0);
+
+        const monthPayments = reportData.repayments.filter(r => {
+          const payDate = new Date(r.date || Date.now());
+          const payKey = `${payDate.getFullYear()}-${String(payDate.getMonth() + 1).padStart(2, '0')}`;
+          return payKey === monthKey;
+        }).reduce((sum, r) => sum + Number(r.amount), 0);
+
+        contributionData.push(monthContribs);
+        loanData.push(monthLoans);
+        paymentData.push(monthPayments);
+      }
+
+      const data = {
+        labels: months,
+        datasets: [
+          {
+            label: 'Contributions',
+            data: contributionData,
+            borderColor: '#4CAF50',
+            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+            tension: 0.4
+          },
+          {
+            label: 'Loans Given',
+            data: loanData,
+            borderColor: '#FF9800',
+            backgroundColor: 'rgba(255, 152, 0, 0.1)',
+            tension: 0.4
+          },
+          {
+            label: 'Loan Payments',
+            data: paymentData,
+            borderColor: '#2196F3',
+            backgroundColor: 'rgba(33, 150, 243, 0.1)',
+            tension: 0.4
+          }
+        ]
+      };
+
+      monthlyChart = new Chart(ctx, {
+        type: 'line',
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              callbacks: {
+                label: function(context) {
+                  return `${context.dataset.label}: ${context.parsed.y.toLocaleString()} RWF`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              display: true,
+              title: {
+                display: true,
+                text: 'Month'
+              }
+            },
+            y: {
+              display: true,
+              title: {
+                display: true,
+                text: 'Amount (RWF)'
+              },
+              ticks: {
+                callback: function(value) {
+                  return value.toLocaleString();
+                }
+              }
+            }
+          },
+          interaction: {
+            mode: 'nearest',
+            axis: 'x',
+            intersect: false
+          }
+        }
+      });
+    }
+
+    function populateTables() {
+      const contribTable = document.getElementById("contributionTable").querySelector("tbody");
+      const loanTable = document.getElementById("loanTable").querySelector("tbody");
+      const repaymentTable = document.getElementById("repaymentTable").querySelector("tbody");
+
+      contribTable.innerHTML = "";
+      loanTable.innerHTML = "";
+      repaymentTable.innerHTML = "";
+
+      reportData.users.forEach(user => {
+        const userContribs = reportData.contributions.filter(c => c.email === user.email);
+        const userLoans = reportData.loans.filter(l => l.email === user.email);
+        const userRepays = reportData.repayments.filter(r => r.email === user.email);
+
+        const totalUserContrib = userContribs.reduce((sum, c) => sum + Number(c.amount), 0);
+        const totalUserLoans = userLoans.reduce((sum, l) => sum + Number(l.amount), 0);
+        const totalUserRepays = userRepays.reduce((sum, r) => sum + Number(r.amount), 0);
+
+        if (totalUserContrib > 0) {
+          contribTable.innerHTML += `<tr><td>${user.name}</td><td>${user.email}</td><td>${totalUserContrib.toLocaleString()} RWF</td></tr>`;
+        }
+        if (totalUserLoans > 0) {
+          loanTable.innerHTML += `<tr><td>${user.name}</td><td>${user.email}</td><td>${totalUserLoans.toLocaleString()} RWF</td></tr>`;
+        }
+        if (totalUserRepays > 0) {
+          repaymentTable.innerHTML += `<tr><td>${user.name}</td><td>${user.email}</td><td>${totalUserRepays.toLocaleString()} RWF</td></tr>`;
+        }
+      });
+    }
+
+    function exportCSV() {
+      const tables = ["contributionTable", "loanTable", "repaymentTable"];
+      let csv = ["System Financial Report", "Generated on: " + new Date().toLocaleDateString()];
+
+      // Add overview data
+      csv.push("\nFinancial Overview");
+      csv.push(`Total Contributions,${reportData.totalContrib}`);
+      csv.push(`Total Loans Given,${reportData.totalLoans}`);
+      csv.push(`Total Paid Loans,${reportData.totalPaid}`);
+      csv.push(`Remaining Balance,${reportData.remaining}`);
+
+      tables.forEach(tableId => {
+        const table = document.getElementById(tableId);
+        const title = table.closest('.report-box').querySelector('h3').textContent;
+        csv.push("\n\n" + title);
+        for (let row of table.rows) {
+          const cols = Array.from(row.cells).map(c => '"' + c.innerText + '"');
+          csv.push(cols.join(","));
+        }
+      });
+
+      const blob = new Blob([csv.join("\n")], { type: "text/csv" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "financial_report_" + new Date().toISOString().split('T')[0] + ".csv";
+      link.click();
+    }
+
+    function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      // Add title
+      doc.setFontSize(20);
+      doc.text('System Financial Report', 20, 20);
+
+      // Add date
+      doc.setFontSize(12);
+      doc.text('Generated on: ' + new Date().toLocaleDateString(), 20, 35);
+
+      // Add overview data
+      doc.setFontSize(14);
+      doc.text('Financial Overview', 20, 55);
+      doc.setFontSize(10);
+      doc.text(`Total Contributions: ${reportData.totalContrib.toLocaleString()} RWF`, 20, 70);
+      doc.text(`Total Loans Given: ${reportData.totalLoans.toLocaleString()} RWF`, 20, 80);
+      doc.text(`Total Paid Loans: ${reportData.totalPaid.toLocaleString()} RWF`, 20, 90);
+      doc.text(`Remaining Balance: ${reportData.remaining.toLocaleString()} RWF`, 20, 100);
+
+      // Note about charts
+      doc.text('Note: Charts and detailed tables are available in the web interface.', 20, 120);
+
+      // Save the PDF
+      doc.save('financial_report_' + new Date().toISOString().split('T')[0] + '.pdf');
+    }
+
+    function createSampleData() {
+      // Only create sample data if no data exists
+      if (!localStorage.getItem("users") || JSON.parse(localStorage.getItem("users") || "[]").length === 0) {
+        const sampleUsers = [
+          { name: "John Doe", email: "john@example.com" },
+          { name: "Jane Smith", email: "jane@example.com" },
+          { name: "Bob Johnson", email: "bob@example.com" },
+          { name: "Alice Brown", email: "alice@example.com" }
+        ];
+
+        const sampleContributions = [
+          { email: "john@example.com", amount: 50000, date: "2024-01-15" },
+          { email: "jane@example.com", amount: 75000, date: "2024-02-10" },
+          { email: "bob@example.com", amount: 60000, date: "2024-02-20" },
+          { email: "alice@example.com", amount: 80000, date: "2024-03-05" },
+          { email: "john@example.com", amount: 45000, date: "2024-03-15" },
+          { email: "jane@example.com", amount: 70000, date: "2024-04-10" }
+        ];
+
+        const sampleLoans = [
+          { email: "bob@example.com", name: "Bob Johnson", amount: 100000, reason: "Business expansion", date: "2024-02-25T10:30:00.000Z", status: "Approved" },
+          { email: "alice@example.com", name: "Alice Brown", amount: 150000, reason: "Home renovation", date: "2024-03-10T14:15:00.000Z", status: "Approved" },
+          { email: "john@example.com", name: "John Doe", amount: 80000, reason: "Education fees", date: "2024-04-05T09:45:00.000Z", status: "Approved" },
+          { email: "jane@example.com", name: "Jane Smith", amount: 120000, reason: "Medical expenses", date: "2024-04-15T11:20:00.000Z", status: "Pending" }
+        ];
+
+        const sampleRepayments = [
+          {
+            email: "bob@example.com",
+            name: "Bob Johnson",
+            loanDate: "2024-02-25T10:30:00.000Z",
+            loanAmount: 100000,
+            amount: 25000,
+            reason: "First installment",
+            date: "2024-03-25T16:30:00.000Z",
+            status: "Completed"
+          },
+          {
+            email: "alice@example.com",
+            name: "Alice Brown",
+            loanDate: "2024-03-10T14:15:00.000Z",
+            loanAmount: 150000,
+            amount: 50000,
+            reason: "Partial payment",
+            date: "2024-04-10T13:45:00.000Z",
+            status: "Completed"
+          },
+          {
+            email: "john@example.com",
+            name: "John Doe",
+            loanDate: "2024-04-05T09:45:00.000Z",
+            loanAmount: 80000,
+            amount: 20000,
+            reason: "Monthly payment",
+            date: "2024-04-20T10:15:00.000Z",
+            status: "Completed"
+          }
+        ];
+
+        localStorage.setItem("users", JSON.stringify(sampleUsers));
+        localStorage.setItem("contributions", JSON.stringify(sampleContributions));
+        localStorage.setItem("loans", JSON.stringify(sampleLoans));
+        localStorage.setItem("repayments", JSON.stringify(sampleRepayments));
+      }
+    }
+
+    function initializeReport() {
+      createSampleData(); // Create sample data if none exists
+      loadData();
+      updateOverview();
+
+      // Delay chart creation slightly to ensure DOM is fully ready
+      setTimeout(() => {
+        createActivityChart();
+        createFinancialChart();
+        createMonthlyChart();
+      }, 100);
+
+      populateTables();
+    }
+
+    // Initialize when page loads and when window resizes
+    window.onload = initializeReport;
+    window.addEventListener('resize', () => {
+      setTimeout(() => {
+        if (activityChart) createActivityChart();
+        if (financialChart) createFinancialChart();
+        if (monthlyChart) createMonthlyChart();
+      }, 100);
+    });
+</body>
+</html>

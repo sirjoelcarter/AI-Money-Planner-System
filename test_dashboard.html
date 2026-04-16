@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Admin Dashboard Diagnostic Test</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Test Instructions</h3>
+        <p>This page will test the core functionality of the admin dashboard sections.</p>
+        <button onclick="runAllTests()">🚀 Run All Tests</button>
+        <button onclick="clearTestData()">🗑️ Clear Test Data</button>
+    </div>
+
+    <div class="test-section" id="localStorageTest">
+        <h3>💾 LocalStorage Test</h3>
+        <div id="localStorageResults"></div>
+        <button onclick="testLocalStorage()">Test LocalStorage</button>
+    </div>
+
+    <div class="test-section" id="auditLogsTest">
+        <h3>📊 Audit Logs Test</h3>
+        <div id="auditLogsResults"></div>
+        <button onclick="testAuditLogs()">Test Audit Logs</button>
+    </div>
+
+    <div class="test-section" id="governanceTest">
+        <h3>🏛️ Governance Test</h3>
+        <div id="governanceResults"></div>
+        <button onclick="testGovernance()">Test Governance</button>
+    </div>
+
+    <div class="test-section" id="dashboardTest">
+        <h3>🎯 Dashboard Integration Test</h3>
+        <div id="dashboardResults"></div>
+        <button onclick="testDashboardIntegration()">Test Dashboard</button>
+        <button onclick="openMainDashboard()">🔗 Open Main Dashboard</button>
+    </div>
+
+    <script>
+        // Test LocalStorage functionality
+        function testLocalStorage() {
+            const results = document.getElementById('localStorageResults');
+            let html = '';
+            
+            try {
+                // Test basic localStorage
+                localStorage.setItem('test', 'working');
+                const testValue = localStorage.getItem('test');
+                
+                if (testValue === 'working') {
+                    html += '<div class="test-result success">✅ LocalStorage is working</div>';
+                } else {
+                    html += '<div class="test-result error">❌ LocalStorage test failed</div>';
+                }
+                
+                // Check existing data
+                const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+                const proposals = JSON.parse(localStorage.getItem('governanceProposals') || '[]');
+                const votingSessions = JSON.parse(localStorage.getItem('governanceVotingSessions') || '[]');
+                
+                html += `<div class="test-result info">📊 Audit Logs: ${auditLogs.length} entries</div>`;
+                html += `<div class="test-result info">📋 Governance Proposals: ${proposals.length} entries</div>`;
+                html += `<div class="test-result info">🗳️ Voting Sessions: ${votingSessions.length} entries</div>`;
+                
+                localStorage.removeItem('test');
+                
+            } catch (error) {
+                html += `<div class="test-result error">❌ LocalStorage error: ${error.message}</div>`;
+            }
+            
+            results.innerHTML = html;
+        }
+
+        // Test Audit Logs functionality
+        function testAuditLogs() {
+            const results = document.getElementById('auditLogsResults');
+            let html = '';
+            
+            try {
+                // Initialize sample audit logs
+                const sampleLogs = [
+                    {
+                        id: 'test_audit_1',
+                        timestamp: new Date().toISOString(),
+                        user: 'TestAdmin',
+                        action: 'Test Action',
+                        details: 'This is a test audit log entry',
+                        category: 'Testing',
+                        targetUser: 'test@example.com'
+                    }
+                ];
+                
+                localStorage.setItem('auditLogs', JSON.stringify(sampleLogs));
+                
+                // Verify storage
+                const storedLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+                
+                if (storedLogs.length > 0) {
+                    html += '<div class="test-result success">✅ Audit logs can be stored and retrieved</div>';
+                    html += `<div class="test-result info">📊 Sample log created: ${storedLogs[0].action}</div>`;
+                } else {
+                    html += '<div class="test-result error">❌ Failed to store audit logs</div>';
+                }
+                
+            } catch (error) {
+                html += `<div class="test-result error">❌ Audit logs error: ${error.message}</div>`;
+            }
+            
+            results.innerHTML = html;
+        }
+
+        // Test Governance functionality
+        function testGovernance() {
+            const results = document.getElementById('governanceResults');
+            let html = '';
+            
+            try {
+                // Initialize sample governance data
+                const sampleProposals = [
+                    {
+                        id: 'test_prop_1',
+                        title: 'Test Proposal',
+                        description: 'This is a test proposal',
+                        category: 'Testing',
+                        status: 'Active',
+                        createdBy: 'TestAdmin',
+                        createdDate: new Date().toISOString(),
+                        votes: { for: 5, against: 2, abstain: 1 },
+                        totalVoters: 10
+                    }
+                ];
+                
+                const sampleVotingSessions = [
+                    {
+                        id: 'test_vote_1',
+                        title: 'Test Voting Session',
+                        description: 'This is a test voting session',
+                        status: 'Active',
+                        startDate: new Date().toISOString(),
+                        endDate: new Date(Date.now() + 86400000).toISOString()
+                    }
+                ];
+                
+                localStorage.setItem('governanceProposals', JSON.stringify(sampleProposals));
+                localStorage.setItem('governanceVotingSessions', JSON.stringify(sampleVotingSessions));
+                
+                // Verify storage
+                const storedProposals = JSON.parse(localStorage.getItem('governanceProposals') || '[]');
+                const storedVoting = JSON.parse(localStorage.getItem('governanceVotingSessions') || '[]');
+                
+                if (storedProposals.length > 0 && storedVoting.length > 0) {
+                    html += '<div class="test-result success">✅ Governance data can be stored and retrieved</div>';
+                    html += `<div class="test-result info">📋 Sample proposal: ${storedProposals[0].title}</div>`;
+                    html += `<div class="test-result info">🗳️ Sample voting session: ${storedVoting[0].title}</div>`;
+                } else {
+                    html += '<div class="test-result error">❌ Failed to store governance data</div>';
+                }
+                
+            } catch (error) {
+                html += `<div class="test-result error">❌ Governance error: ${error.message}</div>`;
+            }
+            
+            results.innerHTML = html;
+        }
+
+        // Test Dashboard Integration
+        function testDashboardIntegration() {
+            const results = document.getElementById('dashboardResults');
+            let html = '';
+            
+            // Check if main dashboard functions would work
+            try {
+                // Simulate dashboard functions
+                const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+                const proposals = JSON.parse(localStorage.getItem('governanceProposals') || '[]');
+                
+                html += '<div class="test-result info">🔍 Dashboard Integration Check:</div>';
+                html += `<div class="test-result ${auditLogs.length > 0 ? 'success' : 'error'}">
+                    ${auditLogs.length > 0 ? '✅' : '❌'} Audit Logs Ready: ${auditLogs.length} entries
+                </div>`;
+                html += `<div class="test-result ${proposals.length > 0 ? 'success' : 'error'}">
+                    ${proposals.length > 0 ? '✅' : '❌'} Governance Ready: ${proposals.length} proposals
+                </div>`;
+                
+                // Test if we can access main dashboard
+                html += '<div class="test-result info">🔗 Ready to test main dashboard</div>';
+                
+            } catch (error) {
+                html += `<div class="test-result error">❌ Integration error: ${error.message}</div>`;
+            }
+            
+            results.innerHTML = html;
+        }
+
+        // Open main dashboard
+        function openMainDashboard() {
+            window.open('admin_dashboard.html', '_blank');
+        }
+
+        // Run all tests
+        function runAllTests() {
+            testLocalStorage();
+            testAuditLogs();
+            testGovernance();
+            testDashboardIntegration();
+        }
+
+        // Clear test data
+        function clearTestData() {
+            localStorage.removeItem('auditLogs');
+            localStorage.removeItem('governanceProposals');
+            localStorage.removeItem('governanceVotingSessions');
+            alert('Test data cleared. Run tests again to regenerate.');
+        }
+
+        // Auto-run tests on page load
+        window.onload = function() {
+            runAllTests();
+        };
+    </script>
+</body>
+</html>

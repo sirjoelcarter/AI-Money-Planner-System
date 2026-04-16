@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete System Integration Test</title>
+  <script src="interest-calculator.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .test-result {
+      background: #f8f9fa;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+      border-left: 4px solid #28a745;
+    }
+    .test-error {
+      background: #f8d7da;
+      color: #721c24;
+      border-left-color: #dc3545;
+    }
+    .test-warning {
+      background: #fff3cd;
+      color: #856404;
+      border-left-color: #ffc107;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .success-btn {
+      background: #28a745;
+    }
+    .success-btn:hover {
+      background: #218838;
+    }
+    .audit-log {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      padding: 10px;
+      margin: 5px 0;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔧 Complete System Integration Test</h1>
+  <p>This test verifies the integration between the interest calculation system and the audit logging system.</p>
+  
+  <div class="test-section">
+    <h2>System Status Check</h2>
+    <button onclick="checkSystemStatus()">Check System Status</button>
+    <div id="status-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Interest & Audit Integration Test</h2>
+    <button onclick="testInterestAuditIntegration()">Test Interest + Audit Integration</button>
+    <div id="integration-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>End-to-End Workflow Test</h2>
+    <button onclick="testCompleteWorkflow()">Test Complete Workflow</button>
+    <div id="workflow-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Performance Test</h2>
+    <button onclick="testPerformance()">Test Performance with Large Dataset</button>
+    <div id="performance-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Recent Audit Logs</h2>
+    <button onclick="refreshAuditLogs()">Refresh Audit Logs</button>
+    <button onclick="clearAuditLogs()" style="background:#dc3545;">Clear Audit Logs</button>
+    <div id="audit-logs-display"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>System Reset</h2>
+    <button onclick="resetTestData()" style="background:#dc3545;">Reset All Test Data</button>
+    <div id="reset-results"></div>
+  </div>
+
+  <script>
+    // Audit logging function (copied from audit system)
+    function logAuditEvent(action, category, details, targetUser = null) {
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+      
+      const logEntry = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        timestamp: new Date().toISOString(),
+        action: action,
+        category: category,
+        details: details,
+        targetUser: targetUser,
+        performedBy: "test-system@example.com",
+        ipAddress: "127.0.0.1",
+        userAgent: navigator.userAgent.substring(0, 50) + "..."
+      };
+      
+      auditLogs.unshift(logEntry);
+      
+      if (auditLogs.length > 1000) {
+        auditLogs.splice(1000);
+      }
+      
+      localStorage.setItem("auditLogs", JSON.stringify(auditLogs));
+    }
+
+    function logResult(testId, message, type = 'success') {
+      const container = document.getElementById(testId + '-results');
+      const div = document.createElement('div');
+      div.className = `test-result ${type === 'error' ? 'test-error' : type === 'warning' ? 'test-warning' : ''}`;
+      div.innerHTML = message;
+      container.appendChild(div);
+    }
+
+    function clearResults(testId) {
+      document.getElementById(testId + '-results').innerHTML = '';
+    }
+
+    function checkSystemStatus() {
+      clearResults('status');
+      
+      try {
+        // Check interest calculator functions
+        const functions = [
+          'getCurrentInterestRate', 'calculateInterest', 'applyInterestToContribution',
+          'calculateUserTotals', 'calculateSystemTotals', 'logInterestCalculation',
+          'getInterestHistory', 'getInterestHistorySummary', 'createInterestHistoryHTML'
+        ];
+        
+        let allFunctionsAvailable = true;
+        functions.forEach(func => {
+          if (typeof window[func] !== 'function') {
+            logResult('status', `❌ Function ${func} not available`, 'error');
+            allFunctionsAvailable = false;
+          }
+        });
+        
+        if (allFunctionsAvailable) {
+          logResult('status', '✅ All interest calculator functions available');
+        }
+        
+        // Check audit system integration
+        if (typeof logAuditEvent === 'function') {
+          logResult('status', '✅ Audit logging system available');
+        } else {
+          logResult('status', '⚠️ Audit logging system not available', 'warning');
+        }
+        
+        // Check localStorage
+        try {
+          localStorage.setItem('test', 'test');
+          localStorage.removeItem('test');
+          logResult('status', '✅ localStorage available');
+        } catch (e) {
+          logResult('status', '❌ localStorage not available', 'error');
+        }
+        
+        // Check interest settings
+        const settings = getInterestSettings();
+        logResult('status', `✅ Interest rate: ${settings.rate}%`);
+        
+        logResult('status', '🎉 System status check complete!');
+        
+      } catch (error) {
+        logResult('status', `❌ System check failed: ${error.message}`, 'error');
+      }
+    }
+
+    function testInterestAuditIntegration() {
+      clearResults('integration');
+      
+      try {
+        // Clear existing logs for clean test
+        localStorage.removeItem('auditLogs');
+        localStorage.removeItem('interestHistory');
+        
+        logResult('integration', '🧪 Testing interest calculation with audit logging...');
+        
+        // Create test contribution
+        const testContrib = {
+          id: 'integration-test-' + Date.now(),
+          email: 'test@integration.com',
+          name: 'Integration Test User',
+          amount: 25000
+        };
+        
+        // Apply interest (should trigger audit log)
+        const enhanced = applyInterestToContribution(testContrib);
+        
+        logResult('integration', `✅ Interest calculated: ${enhanced.baseAmount} + ${enhanced.interestAmount} = ${enhanced.totalWithInterest}`);
+        
+        // Check if audit log was created
+        const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+        const interestLogs = auditLogs.filter(log => log.category === 'financial_operations');
+        
+        if (interestLogs.length > 0) {
+          logResult('integration', '✅ Audit log created for interest calculation');
+          logResult('integration', `📝 Audit entry: ${interestLogs[0].details}`);
+        } else {
+          logResult('integration', '⚠️ No audit log found for interest calculation', 'warning');
+        }
+        
+        // Check interest history
+        const history = getInterestHistory();
+        if (history.length > 0) {
+          logResult('integration', '✅ Interest history tracking working');
+        } else {
+          logResult('integration', '⚠️ Interest history not recorded', 'warning');
+        }
+        
+        logResult('integration', '🎉 Integration test complete!');
+        
+      } catch (error) {
+        logResult('integration', `❌ Integration test failed: ${error.message}`, 'error');
+      }
+    }
+
+    function testCompleteWorkflow() {
+      clearResults('workflow');
+      
+      try {
+        logResult('workflow', '🔄 Testing complete user workflow...');
+        
+        // Step 1: Create multiple contributions
+        const contributions = [
+          { id: 'wf-1', email: 'user1@test.com', name: 'User One', amount: 10000 },
+          { id: 'wf-2', email: 'user1@test.com', name: 'User One', amount: 15000 },
+          { id: 'wf-3', email: 'user2@test.com', name: 'User Two', amount: 20000 }
+        ];
+        
+        const enhanced = contributions.map(c => applyInterestToContribution(c));
+        localStorage.setItem('staffContributions', JSON.stringify(enhanced));
+        
+        logResult('workflow', '✅ Step 1: Created test contributions with interest');
+        
+        // Step 2: Calculate user totals
+        const user1Totals = calculateUserTotals('user1@test.com');
+        logResult('workflow', `✅ Step 2: User1 totals - Base: ${user1Totals.totalBase}, Interest: ${user1Totals.totalInterest}, Total: ${user1Totals.totalWithInterest}`);
+        
+        // Step 3: Calculate system totals
+        const systemTotals = calculateSystemTotals();
+        logResult('workflow', `✅ Step 3: System totals - Base: ${systemTotals.totalBase}, Interest: ${systemTotals.totalInterest}, Total: ${systemTotals.totalWithInterest}`);
+        
+        // Step 4: Test rate change simulation
+        const oldRate = getCurrentInterestRate();
+        logResult('workflow', `✅ Step 4: Current rate: ${oldRate}%`);
+        
+        // Step 5: Generate summary displays
+        const summaryHTML = createInterestSummaryCard(systemTotals);
+        if (summaryHTML.includes('Interest Summary')) {
+          logResult('workflow', '✅ Step 5: Summary HTML generation working');
+        }
+        
+        logResult('workflow', '🎉 Complete workflow test successful!');
+        
+      } catch (error) {
+        logResult('workflow', `❌ Workflow test failed: ${error.message}`, 'error');
+      }
+    }
+
+    function testPerformance() {
+      clearResults('performance');
+      
+      try {
+        logResult('performance', '⚡ Testing performance with large dataset...');
+        
+        const startTime = performance.now();
+        
+        // Create 1000 test contributions
+        const largeDataset = [];
+        for (let i = 0; i < 1000; i++) {
+          largeDataset.push({
+            id: 'perf-' + i,
+            email: `user${i % 100}@test.com`,
+            name: `User ${i}`,
+            amount: Math.floor(Math.random() * 50000) + 5000
+          });
+        }
+        
+        // Apply interest to all
+        const enhanced = largeDataset.map(c => applyInterestToContribution(c));
+        
+        const enhanceTime = performance.now();
+        logResult('performance', `✅ Enhanced 1000 contributions in ${(enhanceTime - startTime).toFixed(2)}ms`);
+        
+        // Calculate system totals
+        localStorage.setItem('staffContributions', JSON.stringify(enhanced));
+        const totals = calculateSystemTotals();
+        
+        const totalsTime = performance.now();
+        logResult('performance', `✅ Calculated system totals in ${(totalsTime - enhanceTime).toFixed(2)}ms`);
+        logResult('performance', `📊 Total: ${totals.totalBase} base + ${totals.totalInterest} interest = ${totals.totalWithInterest}`);
+        
+        const totalTime = totalsTime - startTime;
+        if (totalTime < 1000) {
+          logResult('performance', `🚀 Excellent performance: ${totalTime.toFixed(2)}ms total`);
+        } else {
+          logResult('performance', `⚠️ Performance concern: ${totalTime.toFixed(2)}ms total`, 'warning');
+        }
+        
+      } catch (error) {
+        logResult('performance', `❌ Performance test failed: ${error.message}`, 'error');
+      }
+    }
+
+    function refreshAuditLogs() {
+      const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+      const container = document.getElementById('audit-logs-display');
+      
+      if (auditLogs.length === 0) {
+        container.innerHTML = '<p style="color:#666;">No audit logs found.</p>';
+        return;
+      }
+      
+      let html = '<h4>Recent Audit Logs (Last 10)</h4>';
+      auditLogs.slice(0, 10).forEach(log => {
+        const timestamp = new Date(log.timestamp).toLocaleString();
+        html += `
+          <div class="audit-log">
+            <strong>${log.action}</strong> (${log.category})<br>
+            <small>${timestamp} - ${log.performedBy}</small><br>
+            ${log.details}
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    function clearAuditLogs() {
+      if (confirm('Clear all audit logs?')) {
+        localStorage.removeItem('auditLogs');
+        refreshAuditLogs();
+      }
+    }
+
+    function resetTestData() {
+      clearResults('reset');
+      
+      if (confirm('This will clear ALL test data including contributions, audit logs, and interest history. Continue?')) {
+        localStorage.removeItem('staffContributions');
+        localStorage.removeItem('userContributions');
+        localStorage.removeItem('contributions');
+        localStorage.removeItem('auditLogs');
+        localStorage.removeItem('interestHistory');
+        
+        logResult('reset', '✅ All test data cleared');
+        logResult('reset', '🔄 System reset to clean state');
+        
+        refreshAuditLogs();
+      }
+    }
+
+    // Initialize on page load
+    window.onload = function() {
+      initializeInterestSystem();
+      logAuditEvent('System Test', 'system_operations', 'Integration test page loaded');
+      refreshAuditLogs();
+    };
+  </script>
+</body>
+</html>

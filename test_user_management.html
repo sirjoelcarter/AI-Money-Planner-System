@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test User Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 User Management System Test</h1>
+        
+        <div class="info">
+            <h3>Test Instructions:</h3>
+            <p>This page will set up sample data for testing the user management system. Click the buttons below to:</p>
+            <ul>
+                <li>Create sample users, staff, and admin accounts</li>
+                <li>Test the login functionality</li>
+                <li>Access the admin dashboard</li>
+            </ul>
+        </div>
+
+        <h3>Step 1: Setup Sample Data</h3>
+        <button onclick="setupSampleData()">🔧 Setup Sample Users & Staff</button>
+        <button onclick="clearAllData()">🗑️ Clear All Data</button>
+
+        <h3>Step 2: Test Login</h3>
+        <button onclick="loginAsAdmin()">👑 Login as Admin</button>
+        <button onclick="loginAsStaff()">👨‍💼 Login as Staff</button>
+        <button onclick="loginAsUser()">👤 Login as User</button>
+
+        <h3>Step 3: Access Dashboard</h3>
+        <button onclick="openAdminDashboard()">🚀 Open Admin Dashboard</button>
+
+        <h3>Step 4: Test Features</h3>
+        <button onclick="testBlockUnblock()">🔒 Test Block/Unblock Feature</button>
+        <button onclick="testSearch()">🔍 Test Search Feature</button>
+        <button onclick="testApprove()">✅ Test Approve Feature</button>
+        <button onclick="showUserStats()">📊 Show User Statistics</button>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        function setupSampleData() {
+            const sampleUsers = [
+                // Admin
+                {
+                    name: "Admin User",
+                    email: "admin@yacu.com",
+                    password: "admin123",
+                    role: "admin",
+                    isApproved: true,
+                    status: "approved",
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                },
+                // Staff
+                {
+                    name: "John Staff",
+                    email: "john.staff@yacu.com",
+                    password: "staff123",
+                    role: "staff",
+                    isApproved: true,
+                    status: "approved",
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    name: "Mary Manager",
+                    email: "mary.manager@yacu.com",
+                    password: "staff123",
+                    role: "staff",
+                    isApproved: true,
+                    status: "approved",
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                },
+                // Users
+                {
+                    name: "Alice Johnson",
+                    email: "alice@example.com",
+                    password: "user123",
+                    role: "user",
+                    isApproved: true,
+                    status: "approved",
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    name: "Bob Smith",
+                    email: "bob@example.com",
+                    password: "user123",
+                    role: "user",
+                    isApproved: true,
+                    status: "approved",
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    name: "Carol Davis",
+                    email: "carol@example.com",
+                    password: "user123",
+                    role: "user",
+                    isApproved: false,
+                    status: "pending",
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    name: "David Wilson",
+                    email: "david@example.com",
+                    password: "user123",
+                    role: "user",
+                    isApproved: true,
+                    status: "approved",
+                    blocked: true,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    name: "Emma Johnson",
+                    email: "emma@example.com",
+                    password: "user123",
+                    role: "user",
+                    isApproved: false,
+                    status: "pending",
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+
+            localStorage.setItem('users', JSON.stringify(sampleUsers));
+            
+            showStatus('✅ Sample data created successfully!<br>' +
+                      '👑 Admin: admin@yacu.com / admin123<br>' +
+                      '👨‍💼 Staff: john.staff@yacu.com / staff123<br>' +
+                      '👤 Active User: alice@example.com / user123<br>' +
+                      '⏳ Pending Users: carol@example.com, emma@example.com<br>' +
+                      '🚫 Blocked User: david@example.com', 'success');
+        }
+
+        function clearAllData() {
+            localStorage.removeItem('users');
+            localStorage.removeItem('loggedInUser');
+            localStorage.removeItem('auditLogs');
+            showStatus('🗑️ All data cleared!', 'success');
+        }
+
+        function loginAsAdmin() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const admin = users.find(u => u.role === 'admin');
+            if (admin) {
+                localStorage.setItem('loggedInUser', JSON.stringify(admin));
+                showStatus('👑 Logged in as Admin!', 'success');
+            } else {
+                showStatus('❌ No admin user found. Please setup sample data first.', 'error');
+            }
+        }
+
+        function loginAsStaff() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const staff = users.find(u => u.role === 'staff');
+            if (staff) {
+                localStorage.setItem('loggedInUser', JSON.stringify(staff));
+                showStatus('👨‍💼 Logged in as Staff!', 'success');
+            } else {
+                showStatus('❌ No staff user found. Please setup sample data first.', 'error');
+            }
+        }
+
+        function loginAsUser() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.role === 'user' && u.isApproved);
+            if (user) {
+                localStorage.setItem('loggedInUser', JSON.stringify(user));
+                showStatus('👤 Logged in as User!', 'success');
+            } else {
+                showStatus('❌ No approved user found. Please setup sample data first.', 'error');
+            }
+        }
+
+        function openAdminDashboard() {
+            window.open('admin_dashboard.html', '_blank');
+        }
+
+        function testBlockUnblock() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const testUser = users.find(u => u.role === 'user');
+
+            if (testUser) {
+                updateStatus(`Testing block/unblock with user: ${testUser.name}`);
+                console.log('Before toggle:', testUser.blocked);
+
+                // Simulate blocking
+                testUser.blocked = !testUser.blocked;
+                localStorage.setItem('users', JSON.stringify(users));
+
+                updateStatus(`User ${testUser.name} is now ${testUser.blocked ? 'BLOCKED' : 'ACTIVE'}`);
+            } else {
+                updateStatus('No test users found. Please setup test data first.');
+            }
+        }
+
+        function testSearch() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const searchTerm = 'john';
+
+            const results = users.filter(user =>
+                user.name.toLowerCase().includes(searchTerm) ||
+                (user.email && user.email.toLowerCase().includes(searchTerm))
+            );
+
+            updateStatus(`Search test for "${searchTerm}": Found ${results.length} users`);
+            results.forEach(user => {
+                console.log(`Found: ${user.name} (${user.email}) - ${user.role}`);
+            });
+        }
+
+        function testApprove() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            // Find a pending user to test approval
+            const pendingUser = users.find(u => !u.isApproved && !u.blocked);
+
+            if (pendingUser) {
+                updateStatus(`Testing approval with user: ${pendingUser.name}`);
+                console.log('Before approval:', pendingUser.isApproved);
+
+                // Simulate approval
+                pendingUser.isApproved = true;
+                pendingUser.status = 'approved';
+                localStorage.setItem('users', JSON.stringify(users));
+
+                updateStatus(`User ${pendingUser.name} has been APPROVED and moved to active users!`);
+            } else {
+                // Create a pending user for testing
+                const testPendingUser = {
+                    name: 'Pending Test User',
+                    email: 'pending@test.com',
+                    password: 'password123',
+                    role: 'user',
+                    isApproved: false,
+                    status: 'pending',
+                    blocked: false,
+                    createdAt: new Date().toISOString()
+                };
+
+                users.push(testPendingUser);
+                localStorage.setItem('users', JSON.stringify(users));
+
+                updateStatus('Created a pending test user. You can now test the approve functionality in the admin dashboard.');
+            }
+        }
+
+        function showUserStats() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+            const stats = {
+                total: users.length,
+                users: users.filter(u => u.role === 'user' || !u.role).length,
+                staff: users.filter(u => u.role === 'staff').length,
+                admins: users.filter(u => u.role === 'admin').length,
+                active: users.filter(u => !u.blocked).length,
+                blocked: users.filter(u => u.blocked).length,
+                pending: users.filter(u => !u.isApproved && !u.blocked).length
+            };
+
+            updateStatus(`
+                📊 User Statistics:<br>
+                Total: ${stats.total}<br>
+                Users: ${stats.users} | Staff: ${stats.staff} | Admins: ${stats.admins}<br>
+                Active: ${stats.active} | Blocked: ${stats.blocked} | Pending: ${stats.pending}
+            `);
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            const className = type === 'success' ? 'success' : 'info';
+            statusDiv.innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        // Check current status on load
+        window.onload = function() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+            
+            let statusMessage = `📊 Current Status:<br>`;
+            statusMessage += `Users in system: ${users.length}<br>`;
+            if (loggedInUser.name) {
+                statusMessage += `Currently logged in as: ${loggedInUser.name} (${loggedInUser.role})`;
+            } else {
+                statusMessage += `Not logged in`;
+            }
+            
+            showStatus(statusMessage, 'info');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Approve Users</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="staff-theme">
+  <div class="sidebar">
+    <h2>Staff Dashboard</h2>
+    <a href="staff_dashboard.html">Home</a>
+    <a href="users_list.html">Users</a>
+    <a href="contributions.html">Contributions</a>
+    <a href="loans.html">Loans</a>
+    <a href="approve_users.html">Approve Users</a>
+    <a href="messaging.html">Messaging</a>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </div>
+
+  <div class="main-content">
+    <h2>Pending User Approvals</h2>
+    <div id="pendingUsers"></div>
+  </div>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    // Audit logging function
+    function logAuditEvent(action, category, details, targetUser = null) {
+      const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+
+      const logEntry = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        timestamp: new Date().toISOString(),
+        adminUser: currentUser.name || currentUser.email || "Unknown",
+        adminEmail: currentUser.email || "Unknown",
+        action: action,
+        category: category,
+        details: details,
+        targetUser: targetUser,
+        ipAddress: "127.0.0.1",
+        userAgent: navigator.userAgent.substring(0, 100) + "..."
+      };
+
+      auditLogs.unshift(logEntry);
+
+      if (auditLogs.length > 1000) {
+        auditLogs.splice(1000);
+      }
+
+      localStorage.setItem("auditLogs", JSON.stringify(auditLogs));
+    }
+
+    function loadPendingUsers() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const pending = users.filter(u => u.role === "user" && !u.isApproved);
+
+      if (pending.length === 0) {
+        document.getElementById("pendingUsers").innerHTML = "<p>No users pending approval.</p>";
+        return;
+      }
+
+      let html = "<table><tr><th>Name</th><th>Email</th><th>Action</th></tr>";
+      pending.forEach((user, index) => {
+        html += `
+          <tr>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td><button onclick="approveUser('${user.email}')">Approve</button></td>
+          </tr>
+        `;
+      });
+      html += "</table>";
+      document.getElementById("pendingUsers").innerHTML = html;
+    }
+
+    function approveUser(email) {
+      let users = JSON.parse(localStorage.getItem("users") || "[]");
+      let approvedUser = null;
+
+      users = users.map(u => {
+        if (u.email === email) {
+          u.isApproved = true;
+          u.status = 'approved'; // Ensure status is set
+          approvedUser = u;
+        }
+        return u;
+      });
+
+      localStorage.setItem("users", JSON.stringify(users));
+
+      // Log the user approval
+      if (approvedUser) {
+        logAuditEvent(
+          'Approve User',
+          'user_management',
+          `Approved user registration: ${approvedUser.name} (${approvedUser.email})`,
+          approvedUser.email
+        );
+      }
+
+      loadPendingUsers();
+    }
+
+    window.onload = loadPendingUsers;
+  </script>
+</body>
+</html>

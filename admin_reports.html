@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Reports</title>
+  <link rel="stylesheet" href="admin-style.css" />
+</head>
+<body class="admin-theme">
+  <div class="admin-sidebar">
+    <h2>Admin Dashboard</h2>
+    <a href="admin_dashboard.html">Overview</a>
+    <a href="manage_staff.html">Manage Staff</a>
+    <a href="site_settings.html">Site Settings</a>
+    <a href="admin_reports.html" class="active">Reports</a>
+    <a href="approve_users.html">User Approvals</a>
+    <button onclick="logout()" class="admin-logout-btn">Logout</button>
+  </div>
+  <div class="admin-main-content">
+    <h2>Reports</h2>
+    <div id="reportContent"></div>
+    <div id="detailedReport"></div>
+  </div>
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+    window.onload = function() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const approved = users.filter(u => u.isApproved).length;
+      const pending = users.filter(u => !u.isApproved).length;
+      const staff = users.filter(u => u.role === "staff").length;
+      let html = `<p><strong>Approved Users:</strong> ${approved}</p>`;
+      html += `<p><strong>Pending Users:</strong> ${pending}</p>`;
+      html += `<p><strong>Staff Count:</strong> ${staff}</p>`;
+      document.getElementById("reportContent").innerHTML = html;
+      // Detailed report: list all users
+      let detail = '<h3>All Users</h3>';
+      if (users.length) {
+        detail += '<table><tr><th>Name</th><th>Email</th><th>Role</th><th>Approved</th></tr>';
+        users.forEach(u => {
+          detail += `<tr><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${u.isApproved ? 'Yes' : 'No'}</td></tr>`;
+        });
+        detail += '</table>';
+      } else {
+        detail += '<p>No users found.</p>';
+      }
+      document.getElementById("detailedReport").innerHTML = detail;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cooperative Management System - Complete Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+        }
+
+        .logo-text h1 {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2196f3;
+        }
+
+        .logo-text p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-content {
+            padding: 60px 0;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 20px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .system-overview {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .overview-title {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .system-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card.blue { background: linear-gradient(135deg, #2196f3, #1976d2); }
+        .stat-card.orange { background: linear-gradient(135deg, #ff9800, #f57c00); }
+        .stat-card.purple { background: linear-gradient(135deg, #9c27b0, #7b1fa2); }
+        .stat-card.red { background: linear-gradient(135deg, #f44336, #d32f2f); }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .access-portals {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .portal-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .portal-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .portal-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .portal-description {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .portal-button {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .portal-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .portal-button.admin {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online { background: #4caf50; }
+        .status-warning { background: #ff9800; }
+        .status-offline { background: #f44336; }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .system-overview {
+                padding: 30px 20px;
+            }
+
+            .overview-title {
+                font-size: 24px;
+            }
+
+            .access-portals {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🏛️</div>
+                    <div class="logo-text">
+                        <h1>Cooperative Management System</h1>
+                        <p>Complete Financial Platform</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <span class="status-indicator status-online"></span>
+                    <span style="color: #4caf50; font-weight: bold;">All Systems Online</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Hero Section -->
+            <section class="hero">
+                <h1>🎉 Complete Cooperative Management Platform</h1>
+                <p>A comprehensive financial management system with admin controls, member portal, interest calculation, and full cooperative governance features.</p>
+            </section>
+
+            <!-- System Overview -->
+            <section class="system-overview">
+                <h2 class="overview-title">📊 System Overview</h2>
+
+                <div class="system-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">15+</div>
+                        <div class="stat-label">Admin Features</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">Member Services</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-number">2.0%</div>
+                        <div class="stat-label">Interest Rate</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Feature Complete</div>
+                    </div>
+                </div>
+
+                <!-- Access Portals -->
+                <div class="access-portals">
+                    <div class="portal-card">
+                        <div class="portal-icon">👨‍💼</div>
+                        <h3 class="portal-title">Admin Dashboard</h3>
+                        <p class="portal-description">
+                            Complete administrative control with user management, loan processing, financial reports, governance tools, and system settings.
+                        </p>
+                        <a href="admin_dashboard.html" class="portal-button admin">
+                            🔧 Access Admin Panel
+                        </a>
+                    </div>
+
+                    <div class="portal-card">
+                        <div class="portal-icon">👨‍💼</div>
+                        <h3 class="portal-title">Staff Dashboard</h3>
+                        <p class="portal-description">
+                            Staff management portal with user approval, loan processing, messaging, and reporting capabilities.
+                        </p>
+                        <a href="staff_dashboard.html" class="portal-button">
+                            👥 Access Staff Panel
+                        </a>
+                    </div>
+
+                    <div class="portal-card">
+                        <div class="portal-icon">👤</div>
+                        <h3 class="portal-title">Member Portal</h3>
+                        <p class="portal-description">
+                            Self-service member portal with contributions, loan management, interest tracking, statements, and support features.
+                        </p>
+                        <a href="user_dashboard.html" class="portal-button">
+                            🏠 Access Member Portal
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer style="background: rgba(255, 255, 255, 0.95); padding: 40px 0; text-align: center; color: #666;">
+        <div class="container">
+            <p>&copy; 2024 Cooperative Management System. Complete platform with all features implemented.</p>
+            <p style="margin-top: 10px; font-size: 14px;">
+                <strong>Direct Access:</strong>
+                Click any portal above to access the system directly - no login required!
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Add some interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stat numbers
+            animateNumbers();
+
+            // Add click tracking
+            trackClicks();
+        });
+
+        function animateNumbers() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const finalNumber = stat.textContent;
+                if (!isNaN(parseFloat(finalNumber))) {
+                    animateNumber(stat, 0, parseFloat(finalNumber), 2000);
+                }
+            });
+        }
+
+        function animateNumber(element, start, end, duration) {
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const current = start + (end - start) * progress;
+                element.textContent = Math.floor(current) + (element.textContent.includes('%') ? '%' : '');
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        function trackClicks() {
+            document.querySelectorAll('.portal-button').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    console.log('Portal accessed:', this.textContent);
+                });
+            });
+        }
+
+        // System status check (simulated)
+        function checkSystemStatus() {
+            // In a real application, this would check actual system health
+            const statusIndicator = document.querySelector('.status-indicator');
+            const statusText = statusIndicator.nextElementSibling;
+
+            // Simulate occasional status changes
+            const statuses = [
+                { class: 'status-online', text: 'All Systems Online', color: '#4caf50' },
+                { class: 'status-warning', text: 'Minor Issues Detected', color: '#ff9800' },
+                { class: 'status-offline', text: 'System Maintenance', color: '#f44336' }
+            ];
+
+            // Mostly show online status
+            const randomStatus = Math.random() > 0.9 ? statuses[Math.floor(Math.random() * 3)] : statuses[0];
+
+            statusIndicator.className = `status-indicator ${randomStatus.class}`;
+            statusText.textContent = randomStatus.text;
+            statusText.style.color = randomStatus.color;
+        }
+
+        // Check status every 30 seconds
+        setInterval(checkSystemStatus, 30000);
+    </script>
+</body>
+</html>

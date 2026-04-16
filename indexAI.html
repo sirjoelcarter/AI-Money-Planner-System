@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real AI Investment Advisor (v12 - Error Handling Improved)</title>
+  <link rel="stylesheet" href="stylee.css">
+</head>
+<body>
+  <div class="chat-container">
+    <h1>Investment & Business Advisor (Real AI)</h1>
+    <div id="chatBox" class="chat-box"></div>
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Ask about investments or business planning...">
+      <button onclick="sendMessage()">Send</button>
+      <button onclick="startVoiceInput()">🎤 Talk</button>
+      <button id="downloadBtn" onclick="downloadChat()">⬇️ Download TXT</button>
+      <button id="downloadPdfBtn" onclick="downloadChatPDF()">⬇️ PDF</button>
+      <button id="downloadExcelBtn" onclick="downloadChatExcel()">⬇️ Excel</button>
+      <label style="display:flex;align-items:center;gap:4px;font-size:14px;">
+        <input type="checkbox" id="voiceToggle" checked>
+        Voice Output
+      </label>
+    </div>
+  </div>
+
+  <script src="scriptt.js"></script>
+</body>
+</html>

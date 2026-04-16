@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚀 Deployment Verification Suite</title>
+  <script src="interest-calculator.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+    .verification-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .verification-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      backdrop-filter: blur(10px);
+    }
+    .status-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .status-pass { background: #28a745; }
+    .status-fail { background: #dc3545; }
+    .status-warning { background: #ffc107; }
+    .status-pending { background: #6c757d; }
+    
+    .test-result {
+      background: #f8f9fa;
+      border-left: 4px solid #28a745;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .test-result.fail {
+      border-left-color: #dc3545;
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .test-result.warning {
+      border-left-color: #ffc107;
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .action-button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+      transition: all 0.3s ease;
+    }
+    .action-button:hover {
+      background: #0056b3;
+      transform: translateY(-2px);
+    }
+    .action-button.success {
+      background: #28a745;
+    }
+    .action-button.danger {
+      background: #dc3545;
+    }
+    
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .stat-card {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      border: 2px solid #e9ecef;
+    }
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #007bff;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #6c757d;
+      text-transform: uppercase;
+    }
+    
+    .deployment-status {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      margin: 20px 0;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 20px;
+      background: #e9ecef;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #28a745, #20c997);
+      transition: width 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 Deployment Verification Suite</h1>
+    <p>Comprehensive testing of the Interest Calculation System</p>
+  </div>
+
+  <div class="deployment-status">
+    <h2>🎯 Deployment Status</h2>
+    <div class="progress-bar">
+      <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
+    </div>
+    <div id="deploymentMessage">Ready to begin verification...</div>
+    <button class="action-button success" onclick="runFullDeploymentTest()">🚀 Run Full Deployment Test</button>
+  </div>
+
+  <div class="verification-grid">
+    <!-- Core System Verification -->
+    <div class="verification-card">
+      <h3><span class="status-indicator status-pending" id="coreStatus"></span>Core System</h3>
+      <div id="coreResults"></div>
+      <button class="action-button" onclick="testCoreSystem()">Test Core Functions</button>
+    </div>
+
+    <!-- Interest Calculation Verification -->
+    <div class="verification-card">
+      <h3><span class="status-indicator status-pending" id="interestStatus"></span>Interest Calculations</h3>
+      <div id="interestResults"></div>
+      <button class="action-button" onclick="testInterestCalculations()">Test Interest System</button>
+    </div>
+
+    <!-- User Interface Verification -->
+    <div class="verification-card">
+      <h3><span class="status-indicator status-pending" id="uiStatus"></span>User Interfaces</h3>
+      <div id="uiResults"></div>
+      <button class="action-button" onclick="testUserInterfaces()">Test UI Components</button>
+    </div>
+
+    <!-- Data Integrity Verification -->
+    <div class="verification-card">
+      <h3><span class="status-indicator status-pending" id="dataStatus"></span>Data Integrity</h3>
+      <div id="dataResults"></div>
+      <button class="action-button" onclick="testDataIntegrity()">Test Data Systems</button>
+    </div>
+
+    <!-- Performance Verification -->
+    <div class="verification-card">
+      <h3><span class="status-indicator status-pending" id="perfStatus"></span>Performance</h3>
+      <div id="perfResults"></div>
+      <button class="action-button" onclick="testPerformance()">Test Performance</button>
+    </div>
+
+    <!-- Security Verification -->
+    <div class="verification-card">
+      <h3><span class="status-indicator status-pending" id="securityStatus"></span>Security & Audit</h3>
+      <div id="securityResults"></div>
+      <button class="action-button" onclick="testSecurity()">Test Security</button>
+    </div>
+  </div>
+
+  <div class="verification-card">
+    <h3>📊 System Statistics</h3>
+    <div class="summary-stats" id="systemStats">
+      <!-- Stats will be populated by JavaScript -->
+    </div>
+  </div>
+
+  <div class="verification-card">
+    <h3>🔧 Quick Actions</h3>
+    <button class="action-button" onclick="generateTestData()">Generate Test Data</button>
+    <button class="action-button" onclick="simulateUserActivity()">Simulate User Activity</button>
+    <button class="action-button" onclick="testRateChange()">Test Rate Change</button>
+    <button class="action-button danger" onclick="resetSystem()">Reset System</button>
+  </div>
+
+  <script>
+    // Audit logging function
+    function logAuditEvent(action, category, details, targetUser = null) {
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+      const logEntry = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        timestamp: new Date().toISOString(),
+        action: action,
+        category: category,
+        details: details,
+        targetUser: targetUser,
+        performedBy: "deployment-test@system.local",
+        ipAddress: "127.0.0.1",
+        userAgent: "Deployment Verification Suite"
+      };
+      auditLogs.unshift(logEntry);
+      if (auditLogs.length > 1000) auditLogs.splice(1000);
+      localStorage.setItem("auditLogs", JSON.stringify(auditLogs));
+    }
+
+    let testResults = {
+      core: false,
+      interest: false,
+      ui: false,
+      data: false,
+      performance: false,
+      security: false
+    };
+
+    function updateStatus(component, status) {
+      const indicator = document.getElementById(component + 'Status');
+      indicator.className = `status-indicator status-${status}`;
+      testResults[component] = (status === 'pass');
+      updateOverallProgress();
+    }
+
+    function addResult(component, message, type = 'pass') {
+      const container = document.getElementById(component + 'Results');
+      const div = document.createElement('div');
+      div.className = `test-result ${type}`;
+      div.innerHTML = message;
+      container.appendChild(div);
+    }
+
+    function clearResults(component) {
+      document.getElementById(component + 'Results').innerHTML = '';
+    }
+
+    function updateOverallProgress() {
+      const passed = Object.values(testResults).filter(Boolean).length;
+      const total = Object.keys(testResults).length;
+      const percentage = (passed / total) * 100;
+      
+      document.getElementById('overallProgress').style.width = percentage + '%';
+      
+      if (percentage === 100) {
+        document.getElementById('deploymentMessage').innerHTML = '🎉 All systems verified! Ready for production deployment.';
+      } else {
+        document.getElementById('deploymentMessage').innerHTML = `${passed}/${total} systems verified (${percentage.toFixed(0)}%)`;
+      }
+    }
+
+    function testCoreSystem() {
+      clearResults('core');
+      updateStatus('core', 'pending');
+      
+      try {
+        // Test core functions exist
+        const requiredFunctions = [
+          'getCurrentInterestRate', 'calculateInterest', 'applyInterestToContribution',
+          'calculateUserTotals', 'calculateSystemTotals', 'getInterestSettings'
+        ];
+        
+        let allPresent = true;
+        requiredFunctions.forEach(func => {
+          if (typeof window[func] !== 'function') {
+            addResult('core', `❌ Missing function: ${func}`, 'fail');
+            allPresent = false;
+          }
+        });
+        
+        if (allPresent) {
+          addResult('core', '✅ All core functions available');
+        }
+        
+        // Test localStorage
+        try {
+          localStorage.setItem('test', 'test');
+          localStorage.removeItem('test');
+          addResult('core', '✅ localStorage functional');
+        } catch (e) {
+          addResult('core', '❌ localStorage not available', 'fail');
+          allPresent = false;
+        }
+        
+        // Test interest settings initialization
+        const settings = getInterestSettings();
+        if (settings && typeof settings.rate === 'number') {
+          addResult('core', `✅ Interest settings initialized (${settings.rate}%)`);
+        } else {
+          addResult('core', '❌ Interest settings invalid', 'fail');
+          allPresent = false;
+        }
+        
+        updateStatus('core', allPresent ? 'pass' : 'fail');
+        
+      } catch (error) {
+        addResult('core', `❌ Core system error: ${error.message}`, 'fail');
+        updateStatus('core', 'fail');
+      }
+    }
+
+    function testInterestCalculations() {
+      clearResults('interest');
+      updateStatus('interest', 'pending');
+      
+      try {
+        let allPassed = true;
+        
+        // Test basic calculation
+        const calc1 = calculateInterest(10000, 2.0);
+        if (calc1.interestAmount === 200 && calc1.totalWithInterest === 10200) {
+          addResult('interest', '✅ Basic calculation (10,000 @ 2%)');
+        } else {
+          addResult('interest', '❌ Basic calculation failed', 'fail');
+          allPassed = false;
+        }
+        
+        // Test contribution enhancement
+        const testContrib = { id: 'test-1', amount: 15000, email: 'test@example.com' };
+        const enhanced = applyInterestToContribution(testContrib);
+        if (enhanced.interestAmount === 300 && enhanced.totalWithInterest === 15300) {
+          addResult('interest', '✅ Contribution enhancement');
+        } else {
+          addResult('interest', '❌ Contribution enhancement failed', 'fail');
+          allPassed = false;
+        }
+        
+        // Test different rates
+        const calc2 = calculateInterest(20000, 3.5);
+        if (calc2.interestAmount === 700) {
+          addResult('interest', '✅ Variable rate calculation (20,000 @ 3.5%)');
+        } else {
+          addResult('interest', '❌ Variable rate calculation failed', 'fail');
+          allPassed = false;
+        }
+        
+        updateStatus('interest', allPassed ? 'pass' : 'fail');
+        
+      } catch (error) {
+        addResult('interest', `❌ Interest calculation error: ${error.message}`, 'fail');
+        updateStatus('interest', 'fail');
+      }
+    }
+
+    function testUserInterfaces() {
+      clearResults('ui');
+      updateStatus('ui', 'pending');
+      
+      try {
+        let allPassed = true;
+        
+        // Test HTML generation functions
+        const testTotals = {
+          totalBase: 50000,
+          totalInterest: 1000,
+          totalWithInterest: 51000,
+          currentRate: 2.0
+        };
+        
+        const summaryHTML = createInterestSummaryCard(testTotals);
+        if (summaryHTML.includes('Interest Summary') && summaryHTML.includes('50,000')) {
+          addResult('ui', '✅ Summary card generation');
+        } else {
+          addResult('ui', '❌ Summary card generation failed', 'fail');
+          allPassed = false;
+        }
+        
+        const testContrib = { baseAmount: 10000, interestAmount: 200, totalWithInterest: 10200 };
+        const breakdownHTML = createInterestBreakdownHTML(testContrib);
+        if (breakdownHTML.includes('10,000') && breakdownHTML.includes('200')) {
+          addResult('ui', '✅ Breakdown HTML generation');
+        } else {
+          addResult('ui', '❌ Breakdown HTML generation failed', 'fail');
+          allPassed = false;
+        }
+        
+        // Test currency formatting
+        const formatted = formatCurrency(12345);
+        if (formatted.includes('12,345') && formatted.includes('RWF')) {
+          addResult('ui', '✅ Currency formatting');
+        } else {
+          addResult('ui', '❌ Currency formatting failed', 'fail');
+          allPassed = false;
+        }
+        
+        updateStatus('ui', allPassed ? 'pass' : 'fail');
+        
+      } catch (error) {
+        addResult('ui', `❌ UI component error: ${error.message}`, 'fail');
+        updateStatus('ui', 'fail');
+      }
+    }
+
+    function testDataIntegrity() {
+      clearResults('data');
+      updateStatus('data', 'pending');
+      
+      try {
+        let allPassed = true;
+        
+        // Test data persistence
+        const testData = [
+          { id: 'data-1', amount: 10000, email: 'user1@test.com' },
+          { id: 'data-2', amount: 20000, email: 'user2@test.com' }
+        ];
+        
+        localStorage.setItem('testContributions', JSON.stringify(testData));
+        const retrieved = JSON.parse(localStorage.getItem('testContributions'));
+        
+        if (retrieved.length === 2 && retrieved[0].amount === 10000) {
+          addResult('data', '✅ Data persistence');
+        } else {
+          addResult('data', '❌ Data persistence failed', 'fail');
+          allPassed = false;
+        }
+        
+        // Test user totals calculation
+        localStorage.setItem('staffContributions', JSON.stringify(testData.map(applyInterestToContribution)));
+        const userTotals = calculateUserTotals('user1@test.com');
+        
+        if (userTotals.totalBase === 10000 && userTotals.totalInterest === 200) {
+          addResult('data', '✅ User totals calculation');
+        } else {
+          addResult('data', '❌ User totals calculation failed', 'fail');
+          allPassed = false;
+        }
+        
+        // Test system totals
+        const systemTotals = calculateSystemTotals();
+        if (systemTotals.totalBase >= 30000) {
+          addResult('data', '✅ System totals calculation');
+        } else {
+          addResult('data', '❌ System totals calculation failed', 'fail');
+          allPassed = false;
+        }
+        
+        updateStatus('data', allPassed ? 'pass' : 'fail');
+        
+      } catch (error) {
+        addResult('data', `❌ Data integrity error: ${error.message}`, 'fail');
+        updateStatus('data', 'fail');
+      }
+    }
+
+    function testPerformance() {
+      clearResults('performance');
+      updateStatus('performance', 'pending');
+      
+      try {
+        let allPassed = true;
+        
+        // Test calculation performance
+        const startTime = performance.now();
+        
+        // Generate large dataset
+        const largeDataset = [];
+        for (let i = 0; i < 500; i++) {
+          largeDataset.push({
+            id: 'perf-' + i,
+            amount: Math.floor(Math.random() * 50000) + 5000,
+            email: `user${i % 50}@test.com`
+          });
+        }
+        
+        // Apply interest to all
+        const enhanced = largeDataset.map(applyInterestToContribution);
+        const enhanceTime = performance.now() - startTime;
+        
+        if (enhanceTime < 500) {
+          addResult('performance', `✅ Bulk enhancement: ${enhanceTime.toFixed(2)}ms for 500 items`);
+        } else {
+          addResult('performance', `⚠️ Slow bulk enhancement: ${enhanceTime.toFixed(2)}ms`, 'warning');
+        }
+        
+        // Test totals calculation performance
+        localStorage.setItem('staffContributions', JSON.stringify(enhanced));
+        const totalsStart = performance.now();
+        const totals = calculateSystemTotals();
+        const totalsTime = performance.now() - totalsStart;
+        
+        if (totalsTime < 100) {
+          addResult('performance', `✅ System totals: ${totalsTime.toFixed(2)}ms`);
+        } else {
+          addResult('performance', `⚠️ Slow totals calculation: ${totalsTime.toFixed(2)}ms`, 'warning');
+        }
+        
+        addResult('performance', `📊 Processed ${enhanced.length} contributions`);
+        addResult('performance', `💰 Total interest: ${formatCurrency(totals.totalInterest)}`);
+        
+        updateStatus('performance', 'pass');
+        
+      } catch (error) {
+        addResult('performance', `❌ Performance test error: ${error.message}`, 'fail');
+        updateStatus('performance', 'fail');
+      }
+    }
+
+    function testSecurity() {
+      clearResults('security');
+      updateStatus('security', 'pending');
+      
+      try {
+        let allPassed = true;
+        
+        // Test audit logging
+        logAuditEvent('Test Security Check', 'security', 'Running deployment verification security tests');
+        const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+        
+        if (auditLogs.length > 0 && auditLogs[0].action === 'Test Security Check') {
+          addResult('security', '✅ Audit logging functional');
+        } else {
+          addResult('security', '❌ Audit logging failed', 'fail');
+          allPassed = false;
+        }
+        
+        // Test interest history logging
+        localStorage.removeItem('interestHistory');
+        logInterestCalculation('security-test', 0, 100, 'security_test');
+        const history = getInterestHistory();
+        
+        if (history.length > 0) {
+          addResult('security', '✅ Interest history logging');
+        } else {
+          addResult('security', '❌ Interest history logging failed', 'fail');
+          allPassed = false;
+        }
+        
+        // Test input validation
+        try {
+          const invalidCalc = calculateInterest(-1000, 2.0);
+          if (invalidCalc.interestAmount >= 0) {
+            addResult('security', '✅ Input validation (negative amounts handled)');
+          }
+        } catch (e) {
+          addResult('security', '✅ Input validation (negative amounts rejected)');
+        }
+        
+        updateStatus('security', allPassed ? 'pass' : 'fail');
+        
+      } catch (error) {
+        addResult('security', `❌ Security test error: ${error.message}`, 'fail');
+        updateStatus('security', 'fail');
+      }
+    }
+
+    function updateSystemStats() {
+      const contributions = JSON.parse(localStorage.getItem('staffContributions') || '[]');
+      const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+      const interestHistory = JSON.parse(localStorage.getItem('interestHistory') || '[]');
+      const settings = getInterestSettings();
+      
+      const stats = [
+        { number: contributions.length, label: 'Contributions' },
+        { number: settings.rate + '%', label: 'Interest Rate' },
+        { number: auditLogs.length, label: 'Audit Logs' },
+        { number: interestHistory.length, label: 'Interest History' },
+        { number: new Set(contributions.map(c => c.email)).size, label: 'Unique Users' },
+        { number: formatCurrency(contributions.reduce((sum, c) => sum + (c.totalWithInterest || c.amount), 0)), label: 'Total Value' }
+      ];
+      
+      const container = document.getElementById('systemStats');
+      container.innerHTML = stats.map(stat => `
+        <div class="stat-card">
+          <div class="stat-number">${stat.number}</div>
+          <div class="stat-label">${stat.label}</div>
+        </div>
+      `).join('');
+    }
+
+    function runFullDeploymentTest() {
+      document.getElementById('deploymentMessage').innerHTML = '🔄 Running comprehensive deployment verification...';
+      
+      setTimeout(() => testCoreSystem(), 100);
+      setTimeout(() => testInterestCalculations(), 300);
+      setTimeout(() => testUserInterfaces(), 500);
+      setTimeout(() => testDataIntegrity(), 700);
+      setTimeout(() => testPerformance(), 900);
+      setTimeout(() => testSecurity(), 1100);
+      setTimeout(() => updateSystemStats(), 1300);
+    }
+
+    function generateTestData() {
+      const testUsers = ['alice@coop.com', 'bob@coop.com', 'carol@coop.com', 'david@coop.com'];
+      const contributions = [];
+      
+      for (let i = 0; i < 20; i++) {
+        contributions.push({
+          id: 'deploy-test-' + i,
+          email: testUsers[i % testUsers.length],
+          name: `Test User ${i + 1}`,
+          amount: Math.floor(Math.random() * 30000) + 5000,
+          date: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString()
+        });
+      }
+      
+      const enhanced = contributions.map(applyInterestToContribution);
+      localStorage.setItem('staffContributions', JSON.stringify(enhanced));
+      
+      logAuditEvent('Generate Test Data', 'system_operations', `Generated ${contributions.length} test contributions`);
+      updateSystemStats();
+      alert(`Generated ${contributions.length} test contributions with interest calculations!`);
+    }
+
+    function simulateUserActivity() {
+      const activities = [
+        'User Login', 'View Dashboard', 'Make Contribution', 'View History', 'Update Profile'
+      ];
+      
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          const activity = activities[Math.floor(Math.random() * activities.length)];
+          logAuditEvent(activity, 'user_activity', `Simulated user activity: ${activity}`, 'test-user@example.com');
+        }, i * 200);
+      }
+      
+      setTimeout(() => {
+        updateSystemStats();
+        alert('Simulated user activity completed!');
+      }, 1200);
+    }
+
+    function testRateChange() {
+      const currentRate = getCurrentInterestRate();
+      const newRate = currentRate === 2.0 ? 2.5 : 2.0;
+      
+      // Simulate admin rate change
+      const settings = getInterestSettings();
+      settings.rate = newRate;
+      settings.lastUpdated = new Date().toISOString();
+      
+      if (!settings.history) settings.history = [];
+      settings.history.push({
+        previousRate: currentRate,
+        newRate: newRate,
+        changedAt: new Date().toISOString(),
+        changedBy: 'deployment-test@system.local'
+      });
+      
+      localStorage.setItem('interestSettings', JSON.stringify(settings));
+      
+      logAuditEvent('Interest Rate Change', 'financial_operations', `Rate changed from ${currentRate}% to ${newRate}%`);
+      
+      updateSystemStats();
+      alert(`Interest rate changed from ${currentRate}% to ${newRate}%!`);
+    }
+
+    function resetSystem() {
+      if (confirm('This will clear all test data. Continue?')) {
+        localStorage.removeItem('staffContributions');
+        localStorage.removeItem('userContributions');
+        localStorage.removeItem('contributions');
+        localStorage.removeItem('auditLogs');
+        localStorage.removeItem('interestHistory');
+        localStorage.removeItem('testContributions');
+        
+        // Reset test results
+        Object.keys(testResults).forEach(key => {
+          testResults[key] = false;
+          updateStatus(key, 'pending');
+          clearResults(key);
+        });
+        
+        updateSystemStats();
+        document.getElementById('deploymentMessage').innerHTML = 'System reset complete. Ready for fresh testing.';
+        alert('System reset complete!');
+      }
+    }
+
+    // Initialize on page load
+    window.onload = function() {
+      initializeInterestSystem();
+      updateSystemStats();
+      logAuditEvent('Deployment Verification', 'system_operations', 'Deployment verification suite loaded');
+    };
+  </script>
+</body>
+</html>

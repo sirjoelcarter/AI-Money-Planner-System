@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manage Staff</title>
+  <link rel="stylesheet" href="admin-style.css" />
+</head>
+<body class="admin-theme">
+  <div class="admin-sidebar">
+    <h2>Admin Dashboard</h2>
+    <a href="admin_dashboard.html">Overview</a>
+    <a href="manage_staff.html" class="active">Manage Staff</a>
+    <a href="site_settings.html">Site Settings</a>
+    <a href="admin_reports.html">Reports</a>
+    <a href="approve_users.html">User Approvals</a>
+    <button onclick="logout()" class="admin-logout-btn">Logout</button>
+  </div>
+  <div class="admin-main-content">
+    <h2>Manage Staff</h2>
+    <div id="staffList"></div>
+    <h3>Add New Staff</h3>
+    <form id="addStaffForm">
+      <input type="text" id="staffName" placeholder="Name" required />
+      <input type="email" id="staffEmail" placeholder="Email" required />
+      <button type="submit">Add Staff</button>
+    </form>
+  </div>
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    // Audit logging function
+    function logAuditEvent(action, category, details, targetUser = null) {
+      const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+
+      const logEntry = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        timestamp: new Date().toISOString(),
+        adminUser: currentUser.name || currentUser.email || "Unknown",
+        adminEmail: currentUser.email || "Unknown",
+        action: action,
+        category: category,
+        details: details,
+        targetUser: targetUser,
+        ipAddress: "127.0.0.1",
+        userAgent: navigator.userAgent.substring(0, 100) + "..."
+      };
+
+      auditLogs.unshift(logEntry);
+
+      if (auditLogs.length > 1000) {
+        auditLogs.splice(1000);
+      }
+
+      localStorage.setItem("auditLogs", JSON.stringify(auditLogs));
+    }
+    function renderStaff() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const staff = users.filter(u => u.role === "staff");
+      let html = staff.length ? '<table><tr><th>Name</th><th>Email</th><th>Action</th></tr>' : '<p>No staff found.</p>';
+      staff.forEach((s, i) => {
+        html += `<tr><td>${s.name}</td><td>${s.email}</td><td><button onclick=\"removeStaff('${s.email}')\">Remove</button></td></tr>`;
+      });
+      if (staff.length) html += '</table>';
+      document.getElementById("staffList").innerHTML = html;
+    }
+    function removeStaff(email) {
+      let users = JSON.parse(localStorage.getItem("users") || "[]");
+      const staffToRemove = users.find(u => u.role === "staff" && u.email === email);
+
+      users = users.filter(u => !(u.role === "staff" && u.email === email));
+      localStorage.setItem("users", JSON.stringify(users));
+
+      // Log staff removal
+      if (staffToRemove) {
+        logAuditEvent(
+          'Remove Staff',
+          'user_management',
+          `Removed staff member: ${staffToRemove.name} (${staffToRemove.email})`,
+          staffToRemove.email
+        );
+      }
+
+      renderStaff();
+    }
+    document.getElementById("addStaffForm").onsubmit = function(e) {
+      e.preventDefault();
+      let users = JSON.parse(localStorage.getItem("users") || "[]");
+      const newStaff = {
+        name: document.getElementById("staffName").value,
+        email: document.getElementById("staffEmail").value,
+        role: "staff",
+        isApproved: true,
+        status: "approved",
+        blocked: false
+      };
+
+      users.push(newStaff);
+      localStorage.setItem("users", JSON.stringify(users));
+
+      // Log staff creation
+      logAuditEvent(
+        'Add Staff Member',
+        'user_management',
+        `Added new staff member: ${newStaff.name} (${newStaff.email})`,
+        newStaff.email
+      );
+
+      renderStaff();
+      this.reset();
+    };
+    window.onload = renderStaff;
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Loans</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Staff Dashboard</h2>
+    <a href="staff_dashboard.html">Home</a>
+    <a href="users_list.html">Users</a>
+    <a href="contributions.html">Contributions</a>
+    <a href="loans.html">Loans</a>
+    <a href="approve_users.html">Approve Users</a>
+    <a href="messaging.html">Messaging</a>
+    <a href="account.html">Account</a>
+    <a href="report.html">Report</a>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </div>
+  <div class="main-content">
+    <h2>Loans by User</h2>
+    <div id="loansContainer"></div>
+    <div class="repayment-section">
+      <h2>Loan Repayment Overview</h2>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Loan Amount</th><th>Paid</th><th>Remaining</th></tr></thead>
+        <tbody id="repaymentTable"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+    function updateLoanStatus(email, date, newStatus) {
+      let loans = JSON.parse(localStorage.getItem("loans") || "[]");
+      loans = loans.map(loan => {
+        if (loan.email === email && loan.date === date) {
+          loan.status = newStatus;
+        }
+        return loan;
+      });
+      localStorage.setItem("loans", JSON.stringify(loans));
+      loadLoans();
+      loadRepaymentTable();
+    }
+    function loadLoans() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const loans = JSON.parse(localStorage.getItem("loans") || "[]");
+      const repayments = JSON.parse(localStorage.getItem("repayments") || "[]");
+      const container = document.getElementById("loansContainer");
+      container.innerHTML = "";
+
+      users.forEach(user => {
+        const userLoans = loans.filter(l => l.email === user.email);
+        const section = document.createElement("div");
+        section.className = "user-section";
+        section.innerHTML = `<h3>${user.name} (${user.email})</h3>`;
+
+        if (userLoans.length === 0) {
+          section.innerHTML += `<p class="no-loans">No loan requests yet.</p>`;
+        } else {
+          let table = `<table><thead><tr><th>Amount</th><th>Purpose</th><th>Date</th><th>Status</th><th>Paid</th><th>Remaining</th><th>Payment Status</th><th>Actions</th></tr></thead><tbody>`;
+
+          userLoans.forEach(l => {
+            const status = l.status || "Pending";
+
+            // Calculate repayment amounts for approved loans
+            let paidAmount = 0;
+            let remaining = 0;
+            let paymentStatus = '-';
+
+            if (status === 'Approved') {
+              paidAmount = repayments
+                .filter(r => r.email === user.email && r.loanDate === l.date)
+                .reduce((sum, r) => sum + Number(r.amount), 0);
+
+              remaining = Number(l.amount) - paidAmount;
+
+              if (remaining <= 0) {
+                paymentStatus = '<span style="color: #4caf50; font-weight: bold;">✓ Fully Paid</span>';
+              } else if (paidAmount > 0) {
+                paymentStatus = '<span style="color: #ff9800; font-weight: bold;">⚡ Partial</span>';
+              } else {
+                paymentStatus = '<span style="color: #f44336; font-weight: bold;">⏳ Unpaid</span>';
+              }
+            }
+
+            let actionButtons = '';
+            if (status === 'Pending') {
+              actionButtons = `
+                <button class="btn approve-btn" onclick="updateLoanStatus('${l.email}', '${l.date}', 'Approved')">Approve</button>
+                <button class="btn delete-btn" onclick="updateLoanStatus('${l.email}', '${l.date}', 'Rejected')">Reject</button>
+              `;
+            } else if (status === 'Approved' && paidAmount > 0) {
+              actionButtons = `<button class="btn" onclick="viewRepaymentHistory('${l.email}', '${l.date}')" style="background: #2196f3;">View Payments</button>`;
+            } else {
+              actionButtons = '-';
+            }
+
+            table += `<tr>
+              <td>${Number(l.amount).toLocaleString()} RWF</td>
+              <td>${l.reason || "N/A"}</td>
+              <td>${new Date(l.date).toLocaleDateString()}</td>
+              <td><span style="color: ${status === 'Approved' ? '#4caf50' : status === 'Rejected' ? '#f44336' : '#ff9800'}; font-weight: bold;">${status}</span></td>
+              <td>${status === 'Approved' ? paidAmount.toLocaleString() + ' RWF' : '-'}</td>
+              <td>${status === 'Approved' ? (remaining > 0 ? remaining.toLocaleString() + ' RWF' : '0 RWF') : '-'}</td>
+              <td>${paymentStatus}</td>
+              <td>${actionButtons}</td>
+            </tr>`;
+          });
+
+          table += "</tbody></table>";
+          section.innerHTML += table;
+        }
+        container.appendChild(section);
+      });
+    }
+    function loadRepaymentTable() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const loans = JSON.parse(localStorage.getItem("loans") || "[]");
+      const repayments = JSON.parse(localStorage.getItem("repayments") || "[]");
+      const table = document.getElementById("repaymentTable");
+      table.innerHTML = "";
+
+      users.forEach(user => {
+        const userLoans = loans.filter(l => l.email === user.email && l.status === "Approved");
+        userLoans.forEach(loan => {
+          const paidRecords = repayments.filter(r => r.email === user.email && r.loanDate === loan.date);
+          const paidAmount = paidRecords.reduce((sum, r) => sum + Number(r.amount), 0);
+          const remaining = Number(loan.amount) - paidAmount;
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${Number(loan.amount).toLocaleString()} RWF</td>
+            <td>${paidAmount.toLocaleString()} RWF</td>
+            <td>${remaining > 0 ? remaining.toLocaleString() : 0} RWF</td>
+          `;
+          table.appendChild(row);
+        });
+      });
+    }
+
+    function viewRepaymentHistory(email, loanDate) {
+      const repayments = JSON.parse(localStorage.getItem("repayments") || "[]");
+      const userRepayments = repayments.filter(r => r.email === email && r.loanDate === loanDate);
+
+      if (userRepayments.length === 0) {
+        alert("No repayment history found for this loan.");
+        return;
+      }
+
+      let historyText = "Repayment History:\n\n";
+      userRepayments.forEach((payment, index) => {
+        const date = new Date(payment.date);
+        historyText += `Payment ${index + 1}:\n`;
+        historyText += `Amount: ${Number(payment.amount).toLocaleString()} RWF\n`;
+        historyText += `Date: ${date.toLocaleDateString()} ${date.toLocaleTimeString()}\n`;
+        historyText += `Note: ${payment.reason || 'No note'}\n\n`;
+      });
+
+      const totalPaid = userRepayments.reduce((sum, r) => sum + Number(r.amount), 0);
+      historyText += `Total Paid: ${totalPaid.toLocaleString()} RWF`;
+
+      alert(historyText);
+    }
+    window.onload = () => {
+      loadLoans();
+      loadRepaymentTable();
+    };
+  </script>
+</body>
+</html>

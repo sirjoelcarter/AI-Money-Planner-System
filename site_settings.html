@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Site Settings</title>
+  <link rel="stylesheet" href="admin-style.css" />
+  <style>
+    .admin-section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .admin-btn {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .admin-btn:hover {
+      background: #1557b0;
+    }
+    .admin-btn-secondary {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-left: 10px;
+    }
+    .admin-btn-secondary:hover {
+      background: #545b62;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      max-width: 400px;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="admin-theme">
+  <div class="admin-sidebar">
+    <h2>Admin Dashboard</h2>
+    <a href="admin_dashboard.html">Overview</a>
+    <a href="manage_staff.html">Manage Staff</a>
+    <a href="site_settings.html" class="active">Site Settings</a>
+    <a href="admin_reports.html">Reports</a>
+    <a href="approve_users.html">User Approvals</a>
+    <button onclick="logout()" class="admin-logout-btn">Logout</button>
+  </div>
+  <div class="admin-main-content">
+    <h2>Site Settings</h2>
+
+    <!-- Interest Rate Management -->
+    <div class="admin-section">
+      <h3>Interest Rate Management</h3>
+      <div style="background:#f8f9fa; padding:20px; border-radius:8px; margin-bottom:20px;">
+        <h4>Current Interest Rate</h4>
+        <div id="currentInterestRate" style="font-size:1.5em; color:#28a745; font-weight:bold;">2.0%</div>
+        <p style="color:#666; margin:10px 0;">This rate is automatically applied to all user contributions.</p>
+
+        <div style="margin-top:20px;">
+          <label>New Interest Rate (%):
+            <input type="number" id="newInterestRate" min="0" max="100" step="0.1" placeholder="2.0" style="margin-left:10px; padding:8px; border:1px solid #ddd; border-radius:4px;">
+          </label>
+          <button onclick="updateInterestRate()" class="admin-btn" style="margin-left:10px;">Update Rate</button>
+        </div>
+
+        <div id="interestRateHistory" style="margin-top:20px;">
+          <h5>Recent Rate Changes</h5>
+          <div id="rateHistoryContainer"></div>
+        </div>
+
+        <div id="interestCalculationHistory" style="margin-top:30px;">
+          <h5>Interest Calculation History</h5>
+          <div style="margin-bottom:15px;">
+            <button onclick="showInterestHistory()" class="admin-btn">View Calculation History</button>
+            <button onclick="showInterestSummary()" class="admin-btn" style="margin-left:10px;">View Summary</button>
+          </div>
+          <div id="interestHistoryContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contribution Types Management -->
+    <div class="admin-section">
+      <h3>Contribution Types Management</h3>
+      <button id="showAddContributionTypeBtn" class="admin-btn">Add Contribution Type</button>
+
+      <div id="addContributionTypeSection" style="display:none; margin-top:20px; background:#f8f9fa; padding:20px; border-radius:8px;">
+        <h4>Add New Contribution Type</h4>
+        <form id="addContributionTypeForm">
+          <label>Contribution Name:
+            <input type="text" id="contribTypeName" required placeholder="e.g., Monthly Membership Fee, Special Project Fund">
+          </label><br><br>
+          <label>Description:
+            <textarea id="contribTypeDesc" placeholder="Brief description of this contribution type" rows="3" style="width:100%; max-width:400px;"></textarea>
+          </label><br><br>
+          <label>Suggested Amount (RWF):
+            <input type="number" id="contribTypeSuggestedAmount" min="0" placeholder="Optional suggested amount">
+          </label><br><br>
+          <button type="submit" class="admin-btn">Add Contribution Type</button>
+          <button type="button" id="cancelAddContribType" class="admin-btn-secondary">Cancel</button>
+        </form>
+      </div>
+
+      <!-- Display existing contribution types -->
+      <div id="contributionTypesTable" style="margin-top:30px;">
+        <h4>Current Contribution Types</h4>
+        <div id="contributionTypesContainer"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    // Audit logging function
+    function logAuditEvent(action, category, details, targetUser = null) {
+      const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+
+      const logEntry = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        timestamp: new Date().toISOString(),
+        adminUser: currentUser.name || currentUser.email || "Unknown",
+        adminEmail: currentUser.email || "Unknown",
+        action: action,
+        category: category,
+        details: details,
+        targetUser: targetUser,
+        ipAddress: "127.0.0.1",
+        userAgent: navigator.userAgent.substring(0, 100) + "..."
+      };
+
+      auditLogs.unshift(logEntry);
+
+      if (auditLogs.length > 1000) {
+        auditLogs.splice(1000);
+      }
+
+      localStorage.setItem("auditLogs", JSON.stringify(auditLogs));
+    }
+
+    window.onload = function() {
+      renderContributionTypes();
+      loadInterestRateSettings();
+    };
+
+    // Show/hide add contribution type form
+    document.getElementById('showAddContributionTypeBtn').onclick = function() {
+      document.getElementById('addContributionTypeSection').style.display = 'block';
+    };
+
+    // Cancel add contribution type
+    document.getElementById('cancelAddContribType').onclick = function() {
+      document.getElementById('addContributionTypeSection').style.display = 'none';
+      document.getElementById('addContributionTypeForm').reset();
+    };
+
+    // Handle add contribution type form submit
+    document.getElementById('addContributionTypeForm').onsubmit = function(e) {
+      e.preventDefault();
+      const name = document.getElementById('contribTypeName').value.trim();
+      const description = document.getElementById('contribTypeDesc').value.trim();
+      const suggestedAmount = document.getElementById('contribTypeSuggestedAmount').value;
+
+      if (!name) {
+        alert('Please enter a contribution name.');
+        return;
+      }
+
+      // Create new contribution type
+      const newContribType = {
+        id: Date.now().toString(), // Simple ID generation
+        name: name,
+        description: description,
+        suggestedAmount: suggestedAmount ? Number(suggestedAmount) : null,
+        dateCreated: new Date().toISOString(),
+        createdBy: 'admin'
+      };
+
+      // Save to localStorage
+      const contributionTypes = JSON.parse(localStorage.getItem('contributionTypes') || '[]');
+      contributionTypes.push(newContribType);
+      localStorage.setItem('contributionTypes', JSON.stringify(contributionTypes));
+
+      // Log the configuration change
+      logAuditEvent(
+        'Add Contribution Type',
+        'system_config',
+        `Added new contribution type: ${name} with suggested amount: ${suggestedAmount ? suggestedAmount + ' RWF' : 'None'}`
+      );
+
+      // Trigger storage event for real-time updates
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'contributionTypes',
+        newValue: JSON.stringify(contributionTypes)
+      }));
+
+      alert('Contribution type added successfully!');
+      this.reset();
+      document.getElementById('addContributionTypeSection').style.display = 'none';
+      renderContributionTypes();
+    };
+
+    // Render contribution types table
+    function renderContributionTypes() {
+      const contributionTypes = JSON.parse(localStorage.getItem('contributionTypes') || '[]');
+      const container = document.getElementById('contributionTypesContainer');
+
+      if (contributionTypes.length === 0) {
+        container.innerHTML = '<p style="color:#666;">No contribution types added yet.</p>';
+        return;
+      }
+
+      let html = `<table style="width:100%; border-collapse:collapse; margin-top:10px;">
+        <thead>
+          <tr style="background:#f1f3f4;">
+            <th style="padding:12px; text-align:left; border:1px solid #ddd;">Name</th>
+            <th style="padding:12px; text-align:left; border:1px solid #ddd;">Description</th>
+            <th style="padding:12px; text-align:left; border:1px solid #ddd;">Suggested Amount</th>
+            <th style="padding:12px; text-align:left; border:1px solid #ddd;">Date Created</th>
+            <th style="padding:12px; text-align:left; border:1px solid #ddd;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+      contributionTypes.forEach(type => {
+        const date = new Date(type.dateCreated);
+        html += `<tr>
+          <td style="padding:12px; border:1px solid #ddd;"><strong>${type.name}</strong></td>
+          <td style="padding:12px; border:1px solid #ddd;">${type.description || 'No description'}</td>
+          <td style="padding:12px; border:1px solid #ddd;">${type.suggestedAmount ? type.suggestedAmount.toLocaleString() + ' RWF' : 'No suggestion'}</td>
+          <td style="padding:12px; border:1px solid #ddd;">${date.toLocaleDateString()} ${date.toLocaleTimeString()}</td>
+          <td style="padding:12px; border:1px solid #ddd;">
+            <button onclick="deleteContributionType('${type.id}')" style="background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button>
+          </td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    // Delete contribution type
+    function deleteContributionType(typeId) {
+      if (!confirm('Are you sure you want to delete this contribution type?')) {
+        return;
+      }
+
+      let contributionTypes = JSON.parse(localStorage.getItem('contributionTypes') || '[]');
+      const typeToDelete = contributionTypes.find(type => type.id === typeId);
+
+      contributionTypes = contributionTypes.filter(type => type.id !== typeId);
+      localStorage.setItem('contributionTypes', JSON.stringify(contributionTypes));
+
+      // Log the configuration change
+      if (typeToDelete) {
+        logAuditEvent(
+          'Delete Contribution Type',
+          'system_config',
+          `Deleted contribution type: ${typeToDelete.name}`
+        );
+      }
+
+      // Trigger storage event for real-time updates
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'contributionTypes',
+        newValue: JSON.stringify(contributionTypes)
+      }));
+
+      renderContributionTypes();
+    }
+
+    // Listen for real-time updates
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'contributionTypes') {
+        renderContributionTypes();
+      }
+    });
+
+    // === INTEREST RATE MANAGEMENT FUNCTIONS ===
+
+    function loadInterestRateSettings() {
+      // Initialize default interest settings if not exists
+      let interestSettings = JSON.parse(localStorage.getItem('interestSettings') || 'null');
+      if (!interestSettings) {
+        interestSettings = {
+          rate: 2.0,
+          lastModified: new Date().toISOString(),
+          modifiedBy: 'system',
+          history: []
+        };
+        localStorage.setItem('interestSettings', JSON.stringify(interestSettings));
+      }
+
+      // Display current rate
+      document.getElementById('currentInterestRate').textContent = interestSettings.rate + '%';
+
+      // Load rate history
+      renderRateHistory();
+    }
+
+    function updateInterestRate() {
+      const newRateInput = document.getElementById('newInterestRate');
+      const newRate = parseFloat(newRateInput.value);
+
+      if (isNaN(newRate) || newRate < 0 || newRate > 100) {
+        alert('Please enter a valid interest rate between 0 and 100.');
+        return;
+      }
+
+      const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+      const interestSettings = JSON.parse(localStorage.getItem('interestSettings') || '{}');
+
+      // Store previous rate in history
+      if (interestSettings.rate !== undefined) {
+        interestSettings.history = interestSettings.history || [];
+        interestSettings.history.unshift({
+          previousRate: interestSettings.rate,
+          newRate: newRate,
+          changedBy: currentUser.email || 'Unknown',
+          changedAt: new Date().toISOString(),
+          reason: 'Admin rate update'
+        });
+
+        // Keep only last 10 history entries
+        if (interestSettings.history.length > 10) {
+          interestSettings.history = interestSettings.history.slice(0, 10);
+        }
+      }
+
+      // Update current rate
+      interestSettings.rate = newRate;
+      interestSettings.lastModified = new Date().toISOString();
+      interestSettings.modifiedBy = currentUser.email || 'Unknown';
+
+      // Save to localStorage
+      localStorage.setItem('interestSettings', JSON.stringify(interestSettings));
+
+      // Log the change
+      logAuditEvent(
+        'Update Interest Rate',
+        'system_config',
+        `Changed interest rate from ${interestSettings.history[0]?.previousRate || 'N/A'}% to ${newRate}%`,
+        null
+      );
+
+      // Update display
+      document.getElementById('currentInterestRate').textContent = newRate + '%';
+      newRateInput.value = '';
+
+      // Trigger recalculation of all contributions
+      recalculateAllContributionInterest();
+
+      // Refresh history display
+      renderRateHistory();
+
+      alert(`Interest rate updated to ${newRate}%! All contribution interest amounts have been recalculated.`);
+    }
+
+    function renderRateHistory() {
+      const interestSettings = JSON.parse(localStorage.getItem('interestSettings') || '{}');
+      const history = interestSettings.history || [];
+      const container = document.getElementById('rateHistoryContainer');
+
+      if (history.length === 0) {
+        container.innerHTML = '<p style="color:#666;">No rate changes recorded yet.</p>';
+        return;
+      }
+
+      let html = '<table style="width:100%; border-collapse:collapse; margin-top:10px;">';
+      html += '<thead><tr style="background:#f1f1f1;"><th style="padding:8px; border:1px solid #ddd;">Date</th><th style="padding:8px; border:1px solid #ddd;">From</th><th style="padding:8px; border:1px solid #ddd;">To</th><th style="padding:8px; border:1px solid #ddd;">Changed By</th></tr></thead><tbody>';
+
+      history.forEach(entry => {
+        const date = new Date(entry.changedAt);
+        html += `<tr>
+          <td style="padding:8px; border:1px solid #ddd;">${date.toLocaleDateString()} ${date.toLocaleTimeString()}</td>
+          <td style="padding:8px; border:1px solid #ddd;">${entry.previousRate}%</td>
+          <td style="padding:8px; border:1px solid #ddd; color:#28a745; font-weight:bold;">${entry.newRate}%</td>
+          <td style="padding:8px; border:1px solid #ddd;">${entry.changedBy}</td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function recalculateAllContributionInterest() {
+      // This function will recalculate interest for all existing contributions
+      // when the interest rate changes
+
+      const interestSettings = JSON.parse(localStorage.getItem('interestSettings') || '{}');
+      const currentRate = interestSettings.rate || 2.0;
+
+      // Update old contributions
+      const oldContributions = JSON.parse(localStorage.getItem('contributions') || '[]');
+      oldContributions.forEach(contrib => {
+        const baseAmount = contrib.baseAmount || contrib.amount;
+        contrib.baseAmount = baseAmount;
+        contrib.interestRate = currentRate;
+        contrib.interestAmount = Math.round(baseAmount * (currentRate / 100));
+        contrib.totalWithInterest = baseAmount + contrib.interestAmount;
+      });
+      localStorage.setItem('contributions', JSON.stringify(oldContributions));
+
+      // Update new contributions
+      const newContributions = JSON.parse(localStorage.getItem('staffContributions') || '[]');
+      newContributions.forEach(contrib => {
+        const baseAmount = contrib.baseAmount || contrib.amount;
+        contrib.baseAmount = baseAmount;
+        contrib.interestRate = currentRate;
+        contrib.interestAmount = Math.round(baseAmount * (currentRate / 100));
+        contrib.totalWithInterest = baseAmount + contrib.interestAmount;
+      });
+      localStorage.setItem('staffContributions', JSON.stringify(newContributions));
+
+      // Trigger storage events for real-time updates
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'contributions',
+        newValue: JSON.stringify(oldContributions)
+      }));
+
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: 'staffContributions',
+        newValue: JSON.stringify(newContributions)
+      }));
+    }
+
+    function showInterestHistory() {
+      const container = document.getElementById('interestHistoryContainer');
+      const historyHTML = createInterestHistoryHTML();
+      container.innerHTML = historyHTML;
+    }
+
+    function showInterestSummary() {
+      const container = document.getElementById('interestHistoryContainer');
+      const summary = getInterestHistorySummary();
+
+      const html = `
+        <div style="background:#f8f9fa; padding:20px; border-radius:8px; margin:15px 0;">
+          <h4 style="margin:0 0 15px 0; color:#1a237e;">📊 Interest Calculation Summary</h4>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            <div>
+              <strong>Total Calculations:</strong><br>
+              <span style="font-size:1.2em; color:#007bff;">${summary.totalCalculations}</span>
+            </div>
+            <div>
+              <strong>Total Interest Adjustments:</strong><br>
+              <span style="font-size:1.2em; color:${summary.totalInterestAdjustments >= 0 ? '#28a745' : '#dc3545'};">
+                ${summary.totalInterestAdjustments >= 0 ? '+' : ''}${formatCurrency(Math.abs(summary.totalInterestAdjustments))}
+              </span>
+            </div>
+            <div>
+              <strong>Rate Changes:</strong><br>
+              <span style="font-size:1.2em; color:#ff9800;">${summary.rateChanges}</span>
+            </div>
+            <div>
+              <strong>Contributions Affected:</strong><br>
+              <span style="font-size:1.2em; color:#6f42c1;">${summary.contributionsAffected}</span>
+            </div>
+            <div>
+              <strong>Last Calculation:</strong><br>
+              <span style="font-size:1.2em; color:#333;">
+                ${summary.lastCalculation ? new Date(summary.lastCalculation).toLocaleDateString() : 'Never'}
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

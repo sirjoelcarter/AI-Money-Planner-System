@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+    .success { background-color: #d4edda; border-color: #c3e6cb; }
+    .error { background-color: #f8d7da; border-color: #f5c6cb; }
+    button { margin: 5px; padding: 8px 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Admin Panel Functionality Test</h1>
+  
+  <div class="test-section">
+    <h3>Test Setup</h3>
+    <button onclick="setupTestData()">Setup Test Data</button>
+    <button onclick="clearTestData()">Clear Test Data</button>
+    <div id="setupStatus"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Navigation Test</h3>
+    <p>Test if admin panel navigation works correctly:</p>
+    <button onclick="testNavigation()">Test Navigation</button>
+    <div id="navigationStatus"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>User Approvals Test</h3>
+    <p>Test if User Approvals section shows pending users:</p>
+    <button onclick="testUserApprovals()">Test User Approvals</button>
+    <div id="approvalsStatus"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Complete Functionality Test</h3>
+    <button onclick="runCompleteTest()">Run Complete Test Suite</button>
+    <div id="completeTestStatus"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Admin Panel Link</h3>
+    <a href="admin_dashboard.html" target="_blank">Open Admin Panel</a>
+    <p><strong>Test Instructions:</strong></p>
+    <ol>
+      <li>Click "Setup Test Data" above first</li>
+      <li>Open the Admin Panel</li>
+      <li>Test each navigation link: Overview, Manage Staff/Users, Site Settings, Reports, User Approvals, Messages, Audit Logs</li>
+      <li>In User Approvals, you should see 2 pending users with Approve/Reject buttons</li>
+      <li>Try approving one user and check that the count updates</li>
+      <li>Check that navigation between sections works smoothly without redirects</li>
+    </ol>
+  </div>
+
+  <script>
+    function setupTestData() {
+      // Create test users with pending approvals
+      const testUsers = [
+        {
+          name: "John Doe",
+          email: "john@test.com",
+          role: "user",
+          isApproved: false,
+          status: "pending",
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Jane Smith", 
+          email: "jane@test.com",
+          role: "user",
+          isApproved: false,
+          status: "pending",
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Admin User",
+          email: "admin@test.com",
+          role: "admin",
+          isApproved: true,
+          status: "approved"
+        }
+      ];
+
+      localStorage.setItem("users", JSON.stringify(testUsers));
+      localStorage.setItem("loggedInUser", JSON.stringify({
+        name: "Admin User",
+        email: "admin@test.com",
+        role: "admin"
+      }));
+
+      document.getElementById("setupStatus").innerHTML = 
+        '<div class="success">✓ Test data created: 2 pending users, 1 admin</div>';
+    }
+
+    function clearTestData() {
+      localStorage.removeItem("users");
+      localStorage.removeItem("loggedInUser");
+      localStorage.removeItem("auditLogs");
+      document.getElementById("setupStatus").innerHTML = 
+        '<div class="success">✓ Test data cleared</div>';
+    }
+
+    function testNavigation() {
+      // This test checks if the admin panel structure is correct
+      fetch('admin_dashboard.html')
+        .then(response => response.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          
+          // Check if all required sections exist
+          const requiredSections = [
+            'dashboardContent',
+            'manageUsersContent', 
+            'adminMessagesContent',
+            'auditLogsContent',
+            'userApprovalsContent',
+            'siteSettingsContent',
+            'reportsContent'
+          ];
+
+          const missingSections = [];
+          requiredSections.forEach(sectionId => {
+            if (!doc.getElementById(sectionId)) {
+              missingSections.push(sectionId);
+            }
+          });
+
+          if (missingSections.length === 0) {
+            document.getElementById("navigationStatus").innerHTML = 
+              '<div class="success">✓ All admin sections found in HTML</div>';
+          } else {
+            document.getElementById("navigationStatus").innerHTML = 
+              '<div class="error">✗ Missing sections: ' + missingSections.join(', ') + '</div>';
+          }
+        })
+        .catch(error => {
+          document.getElementById("navigationStatus").innerHTML = 
+            '<div class="error">✗ Error loading admin panel: ' + error.message + '</div>';
+        });
+    }
+
+    function testUserApprovals() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const pendingUsers = users.filter(u => u.role === "user" && (!u.isApproved || u.status === 'pending'));
+      
+      if (pendingUsers.length > 0) {
+        document.getElementById("approvalsStatus").innerHTML = 
+          `<div class="success">✓ Found ${pendingUsers.length} pending users for approval</div>`;
+      } else {
+        document.getElementById("approvalsStatus").innerHTML = 
+          '<div class="error">✗ No pending users found. Run "Setup Test Data" first.</div>';
+      }
+    }
+
+    function runCompleteTest() {
+      let results = [];
+
+      // Test 1: Check if admin panel file exists and loads
+      fetch('admin_dashboard.html')
+        .then(response => {
+          if (response.ok) {
+            results.push('✓ Admin panel file loads successfully');
+            return response.text();
+          } else {
+            throw new Error('Admin panel file not found');
+          }
+        })
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+
+          // Test 2: Check navigation structure
+          const navLinks = doc.querySelectorAll('.nav-link');
+          if (navLinks.length >= 7) {
+            results.push('✓ All 7 navigation links found');
+          } else {
+            results.push('✗ Missing navigation links (found ' + navLinks.length + ', expected 7)');
+          }
+
+          // Test 3: Check section containers
+          const requiredSections = [
+            'dashboardContent', 'manageUsersContent', 'adminMessagesContent',
+            'auditLogsContent', 'userApprovalsContent', 'siteSettingsContent', 'reportsContent'
+          ];
+
+          const foundSections = requiredSections.filter(id => doc.getElementById(id));
+          if (foundSections.length === requiredSections.length) {
+            results.push('✓ All 7 content sections found');
+          } else {
+            results.push('✗ Missing content sections: ' +
+              requiredSections.filter(id => !doc.getElementById(id)).join(', '));
+          }
+
+          // Test 4: Check User Approvals section structure
+          const userApprovalsSection = doc.getElementById('userApprovalsContent');
+          if (userApprovalsSection) {
+            const pendingUsersTable = doc.getElementById('pendingUsersTable');
+            const pendingApprovalsCount = doc.getElementById('pendingApprovalsCount');
+            if (pendingUsersTable && pendingApprovalsCount) {
+              results.push('✓ User Approvals section properly structured');
+            } else {
+              results.push('✗ User Approvals section missing required elements');
+            }
+          }
+
+          // Test 5: Check JavaScript functions exist
+          const scriptContent = html;
+          const requiredFunctions = [
+            'showSection', 'loadUserApprovals', 'approveUser', 'rejectUser',
+            'loadSiteSettings', 'updateInterestRate', 'generateUserReport'
+          ];
+
+          const foundFunctions = requiredFunctions.filter(func =>
+            scriptContent.includes('function ' + func));
+
+          if (foundFunctions.length === requiredFunctions.length) {
+            results.push('✓ All required JavaScript functions found');
+          } else {
+            results.push('✗ Missing functions: ' +
+              requiredFunctions.filter(func => !scriptContent.includes('function ' + func)).join(', '));
+          }
+
+          // Test 6: Check test data
+          const users = JSON.parse(localStorage.getItem("users") || "[]");
+          const pendingUsers = users.filter(u => u.role === "user" && (!u.isApproved || u.status === 'pending'));
+
+          if (pendingUsers.length > 0) {
+            results.push(`✓ Test data ready: ${pendingUsers.length} pending users`);
+          } else {
+            results.push('⚠ No test data found - click "Setup Test Data" first');
+          }
+
+          // Display results
+          const statusDiv = document.getElementById('completeTestStatus');
+          statusDiv.innerHTML = '<div style="margin-top:15px;"><h4>Test Results:</h4>' +
+            results.map(result => '<div style="margin:5px 0; padding:5px; background:' +
+              (result.startsWith('✓') ? '#d4edda' : result.startsWith('⚠') ? '#fff3cd' : '#f8d7da') +
+              '; border-radius:3px;">' + result + '</div>').join('') + '</div>';
+        })
+        .catch(error => {
+          document.getElementById('completeTestStatus').innerHTML =
+            '<div class="error">✗ Test failed: ' + error.message + '</div>';
+        });
+    }
+
+    // Auto-run navigation test on page load
+    window.onload = function() {
+      testNavigation();
+    };
+  </script>
+</body>
+</html>

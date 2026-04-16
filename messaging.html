@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Staff Messaging</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Staff Dashboard</h2>
+    <a href="staff_dashboard.html">Home</a>
+    <a href="users_list.html">Users</a>
+    <a href="contributions.html">Contributions</a>
+    <a href="loans.html">Loans</a>
+    <a href="approve_users.html">Approve Users</a>
+    <a href="messaging.html">Messaging</a>
+    <a href="account.html">Account</a>
+    <a href="report.html">Report</a>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </div>
+  <div class="main-content">
+    <h2>User Messages</h2>
+    <div id="messageContainer"></div>
+  </div>
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    // Audit logging function
+    function logAuditEvent(action, category, details, targetUser = null) {
+      const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+
+      const logEntry = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        timestamp: new Date().toISOString(),
+        adminUser: currentUser.name || currentUser.email || "Unknown",
+        adminEmail: currentUser.email || "Unknown",
+        action: action,
+        category: category,
+        details: details,
+        targetUser: targetUser,
+        ipAddress: "127.0.0.1",
+        userAgent: navigator.userAgent.substring(0, 100) + "..."
+      };
+
+      auditLogs.unshift(logEntry);
+
+      if (auditLogs.length > 1000) {
+        auditLogs.splice(1000);
+      }
+
+      localStorage.setItem("auditLogs", JSON.stringify(auditLogs));
+    }
+    function loadMessages() {
+      const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+      const container = document.getElementById("messageContainer");
+      container.innerHTML = "";
+      const userMessages = messages.filter(m => m.to === "staff");
+      if (userMessages.length === 0) {
+        container.innerHTML = "<p>No messages received.</p>";
+        return;
+      }
+      userMessages.forEach((msg, index) => {
+        const box = document.createElement("div");
+        box.className = "message-box";
+        const date = new Date(msg.date).toLocaleString();
+        box.innerHTML = `
+          <div class="message-header">From: ${msg.from} — ${date}</div>
+          <div>${msg.message}</div>
+          <div class="reply-area">
+            <textarea id="reply-${index}" rows="3" placeholder="Reply to ${msg.from}..."></textarea>
+            <button class="reply-btn" onclick="sendReply('${msg.from}', 'reply-${index}')">Send Reply</button>
+          </div>
+        `;
+        container.appendChild(box);
+      });
+    }
+    function sendReply(toEmail, textareaId) {
+      const msgText = document.getElementById(textareaId).value.trim();
+      if (!msgText) return alert("Enter a reply message.");
+      const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+      const newMessage = {
+        from: "staff",
+        to: toEmail,
+        message: msgText,
+        date: new Date().toISOString()
+      };
+      messages.push(newMessage);
+      localStorage.setItem("messages", JSON.stringify(messages));
+
+      // Log message sending
+      logAuditEvent(
+        'Send Message Reply',
+        'user_management',
+        `Sent reply message to user: ${toEmail}. Message length: ${msgText.length} characters`,
+        toEmail
+      );
+
+      alert("Reply sent!");
+      document.getElementById(textareaId).value = "";
+    }
+    window.onload = loadMessages;
+  </script>
+</body>
+</html>

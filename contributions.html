@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contributions</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="interest-calculator.js"></script>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Staff Dashboard</h2>
+    <a href="staff_dashboard.html">Home</a>
+    <a href="users_list.html">Users</a>
+    <a href="contributions.html">Contributions</a>
+    <a href="loans.html">Loans</a>
+    <a href="approve_users.html">Approve Users</a>
+    <a href="messaging.html">Messaging</a>
+    <a href="account.html">Account</a>
+    <a href="report.html">Report</a>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </div>
+  <div class="main-content">
+    <h2>Contributions by User</h2>
+    <div id="contributionsContainer"></div>
+  </div>
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+    function loadContributions() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      const oldContributions = JSON.parse(localStorage.getItem("contributions") || "[]");
+      const newContributions = JSON.parse(localStorage.getItem("staffContributions") || "[]");
+      const container = document.getElementById("contributionsContainer");
+
+      // Calculate system totals with interest
+      const systemTotals = calculateSystemTotals();
+
+      container.innerHTML = `
+        <div style="margin-bottom:30px;">
+          ${createInterestSummaryCard(systemTotals)}
+        </div>
+      `;
+
+      users.forEach(user => {
+        const userOldContribs = oldContributions.filter(c => c.email === user.email);
+        const userNewContribs = newContributions.filter(c => c.email === user.email);
+        const allUserContribs = [...userOldContribs, ...userNewContribs];
+
+        const section = document.createElement("div");
+        section.className = "user-section";
+        section.style.cssText = "margin-bottom:25px; padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);";
+
+        // Calculate user totals
+        const userTotals = calculateUserTotals(user.email);
+
+        section.innerHTML = `
+          <h3 style="color:#1a237e; margin-bottom:15px;">${user.name} (${user.email})</h3>
+          <div style="background:#f8f9fa; padding:15px; border-radius:8px; margin-bottom:15px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; font-size:0.9em;">
+              <div>
+                <strong>Base Amount:</strong><br>
+                <span style="color:#333;">${formatCurrency(userTotals.totalBase)}</span>
+              </div>
+              <div>
+                <strong>Interest (${userTotals.currentRate}%):</strong><br>
+                <span style="color:#28a745;">+${formatCurrency(userTotals.totalInterest)}</span>
+              </div>
+              <div>
+                <strong>Total with Interest:</strong><br>
+                <span style="font-weight:bold; color:#1a237e;">${formatCurrency(userTotals.totalWithInterest)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (allUserContribs.length === 0) {
+          section.innerHTML += `<p class="no-contrib" style="color:#666; font-style:italic;">No contributions yet.</p>`;
+        } else {
+          let table = `<table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f1f3f4;">
+                <th style="padding:10px; text-align:left; border:1px solid #ddd;">Type</th>
+                <th style="padding:10px; text-align:left; border:1px solid #ddd;">Year</th>
+                <th style="padding:10px; text-align:left; border:1px solid #ddd;">Month</th>
+                <th style="padding:10px; text-align:left; border:1px solid #ddd;">Amount Details</th>
+                <th style="padding:10px; text-align:left; border:1px solid #ddd;">Date</th>
+              </tr>
+            </thead>
+            <tbody>`;
+
+          allUserContribs.forEach(c => {
+            const enhancedContrib = applyInterestToContribution(c);
+            const date = c.date ? new Date(c.date) : new Date();
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthName = monthNames[c.month - 1] || c.month;
+
+            table += `<tr style="border-bottom:1px solid #eee;">
+              <td style="padding:10px; border:1px solid #ddd;">${c.contributionTypeName || 'Standard'}</td>
+              <td style="padding:10px; border:1px solid #ddd;">${c.year || ''}</td>
+              <td style="padding:10px; border:1px solid #ddd;">${monthName}</td>
+              <td style="padding:10px; border:1px solid #ddd;">
+                <div style="font-size:0.9em;">
+                  <div><strong>Base:</strong> ${formatCurrency(enhancedContrib.baseAmount)}</div>
+                  <div style="color:#28a745;"><strong>Interest:</strong> +${formatCurrency(enhancedContrib.interestAmount)}</div>
+                  <div style="font-weight:bold; color:#1a237e; border-top:1px solid #eee; padding-top:4px; margin-top:4px;">
+                    <strong>Total:</strong> ${formatCurrency(enhancedContrib.totalWithInterest)}
+                  </div>
+                </div>
+              </td>
+              <td style="padding:10px; border:1px solid #ddd;">${date.toLocaleDateString()}</td>
+            </tr>`;
+          });
+          table += `</tbody></table>`;
+          section.innerHTML += table;
+        }
+        container.appendChild(section);
+      });
+    }
+    window.onload = loadContributions;
+  </script>
+</body>
+</html>

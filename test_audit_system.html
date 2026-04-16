@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit System Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .test-button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 14px;
+    }
+    .test-button:hover {
+      background: #0056b3;
+    }
+    .danger {
+      background: #dc3545;
+    }
+    .danger:hover {
+      background: #c82333;
+    }
+    .success {
+      background: #28a745;
+    }
+    .success:hover {
+      background: #218838;
+    }
+    .log-entry {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      padding: 10px;
+      margin: 5px 0;
+      font-size: 12px;
+    }
+    .category-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: white;
+      font-size: 10px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    .user_management { background: #3498db; }
+    .authentication { background: #e74c3c; }
+    .system_config { background: #f39c12; }
+    .data_operations { background: #9b59b6; }
+    .security { background: #e74c3c; }
+  </style>
+</head>
+<body>
+  <h1>Audit Logging System Test</h1>
+  
+  <div class="container">
+    <h2>Test Actions</h2>
+    <p>Click these buttons to generate different types of audit log entries:</p>
+    
+    <button class="test-button" onclick="testUserManagement()">Test User Management</button>
+    <button class="test-button" onclick="testAuthentication()">Test Authentication</button>
+    <button class="test-button" onclick="testSystemConfig()">Test System Config</button>
+    <button class="test-button" onclick="testDataOperations()">Test Data Operations</button>
+    <button class="test-button danger" onclick="testSecurityEvent()">Test Security Event</button>
+    <button class="test-button" onclick="testMessaging()">Test Messaging</button>
+    <button class="test-button" onclick="testUserApproval()">Test User Approval</button>
+    <button class="test-button success" onclick="refreshLogs()">Refresh Logs</button>
+    <button class="test-button danger" onclick="clearTestLogs()">Clear All Logs</button>
+  </div>
+
+  <div class="container">
+    <h2>Current Audit Logs</h2>
+    <div id="auditLogsDisplay"></div>
+  </div>
+
+  <script>
+    // Audit logging function
+    function logAuditEvent(action, category, details, targetUser = null) {
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+      
+      const logEntry = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        timestamp: new Date().toISOString(),
+        adminUser: "Test Admin",
+        adminEmail: "test@admin.com",
+        action: action,
+        category: category,
+        details: details,
+        targetUser: targetUser,
+        ipAddress: "127.0.0.1",
+        userAgent: navigator.userAgent.substring(0, 50) + "..."
+      };
+      
+      auditLogs.unshift(logEntry);
+      
+      if (auditLogs.length > 1000) {
+        auditLogs.splice(1000);
+      }
+      
+      localStorage.setItem("auditLogs", JSON.stringify(auditLogs));
+      refreshLogs();
+    }
+
+    // Test functions
+    function testUserManagement() {
+      logAuditEvent(
+        'Create User', 
+        'user_management', 
+        'Created test user: John Doe (john@example.com)',
+        'john@example.com'
+      );
+    }
+
+    function testAuthentication() {
+      logAuditEvent(
+        'Successful Login', 
+        'authentication', 
+        'User logged in: Jane Smith (jane@example.com) with role: staff',
+        'jane@example.com'
+      );
+    }
+
+    function testSystemConfig() {
+      logAuditEvent(
+        'Update Site Settings', 
+        'system_config', 
+        'Modified contribution type: Monthly Fee - changed suggested amount to 5000 RWF'
+      );
+    }
+
+    function testDataOperations() {
+      logAuditEvent(
+        'Export Users', 
+        'data_operations', 
+        'Exported 150 user records to JSON file'
+      );
+    }
+
+    function testSecurityEvent() {
+      logAuditEvent(
+        'Failed Login Attempt',
+        'security',
+        'Multiple failed login attempts detected for email: suspicious@example.com',
+        'suspicious@example.com'
+      );
+    }
+
+    function testMessaging() {
+      logAuditEvent(
+        'Send Admin Message',
+        'user_management',
+        'Sent broadcast message to 25 users. Subject: "System Maintenance Notice"'
+      );
+    }
+
+    function testUserApproval() {
+      logAuditEvent(
+        'Approve User',
+        'user_management',
+        'Approved user registration: Alice Johnson (alice@example.com)',
+        'alice@example.com'
+      );
+    }
+
+    function refreshLogs() {
+      const auditLogs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+      const container = document.getElementById('auditLogsDisplay');
+      
+      if (auditLogs.length === 0) {
+        container.innerHTML = '<p style="color: #666;">No audit logs found. Click the test buttons above to generate some logs.</p>';
+        return;
+      }
+
+      let html = '';
+      auditLogs.slice(0, 20).forEach(log => { // Show only last 20 logs
+        const timestamp = new Date(log.timestamp).toLocaleString();
+        html += `
+          <div class="log-entry">
+            <span class="category-badge ${log.category}">${log.category.replace('_', ' ').toUpperCase()}</span>
+            <strong>${log.action}</strong> by ${log.adminUser} at ${timestamp}<br>
+            <small>${log.details}</small>
+            ${log.targetUser ? `<br><small>Target: ${log.targetUser}</small>` : ''}
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    function clearTestLogs() {
+      if (confirm('Are you sure you want to clear all audit logs?')) {
+        localStorage.removeItem("auditLogs");
+        refreshLogs();
+      }
+    }
+
+    // Load logs on page load
+    window.onload = refreshLogs;
+  </script>
+</body>
+</html>

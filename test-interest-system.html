@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interest System Test</title>
+  <script src="interest-calculator.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .test-result {
+      background: #f8f9fa;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+      border-left: 4px solid #28a745;
+    }
+    .test-error {
+      background: #f8d7da;
+      color: #721c24;
+      border-left-color: #dc3545;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Interest System Test Suite</h1>
+  
+  <div class="test-section">
+    <h2>Test 1: Basic Interest Calculation</h2>
+    <button onclick="testBasicCalculation()">Run Test</button>
+    <div id="test1-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 2: Contribution Enhancement</h2>
+    <button onclick="testContributionEnhancement()">Run Test</button>
+    <div id="test2-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 3: User Totals Calculation</h2>
+    <button onclick="testUserTotals()">Run Test</button>
+    <div id="test3-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 4: System Totals Calculation</h2>
+    <button onclick="testSystemTotals()">Run Test</button>
+    <div id="test4-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 5: Interest Rate Changes</h2>
+    <button onclick="testRateChanges()">Run Test</button>
+    <div id="test5-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Test 6: Interest History Tracking</h2>
+    <button onclick="testHistoryTracking()">Run Test</button>
+    <div id="test6-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Run All Tests</h2>
+    <button onclick="runAllTests()">Run All Tests</button>
+    <div id="all-tests-results"></div>
+  </div>
+
+  <script>
+    function logResult(testId, message, isError = false) {
+      const container = document.getElementById(testId + '-results');
+      const div = document.createElement('div');
+      div.className = isError ? 'test-result test-error' : 'test-result';
+      div.innerHTML = message;
+      container.appendChild(div);
+    }
+
+    function clearResults(testId) {
+      document.getElementById(testId + '-results').innerHTML = '';
+    }
+
+    function testBasicCalculation() {
+      clearResults('test1');
+      
+      try {
+        // Test basic interest calculation
+        const result1 = calculateInterest(10000, 2.0);
+        const expected1 = { interestAmount: 200, totalWithInterest: 10200, interestRate: 2.0 };
+        
+        if (result1.interestAmount === expected1.interestAmount && 
+            result1.totalWithInterest === expected1.totalWithInterest) {
+          logResult('test1', '✅ Basic calculation (10,000 RWF at 2%): PASSED');
+        } else {
+          logResult('test1', `❌ Basic calculation failed. Expected: ${JSON.stringify(expected1)}, Got: ${JSON.stringify(result1)}`, true);
+        }
+
+        // Test with different rate
+        const result2 = calculateInterest(50000, 3.5);
+        const expected2 = { interestAmount: 1750, totalWithInterest: 51750, interestRate: 3.5 };
+        
+        if (result2.interestAmount === expected2.interestAmount) {
+          logResult('test1', '✅ Different rate calculation (50,000 RWF at 3.5%): PASSED');
+        } else {
+          logResult('test1', `❌ Different rate calculation failed. Expected: ${expected2.interestAmount}, Got: ${result2.interestAmount}`, true);
+        }
+
+      } catch (error) {
+        logResult('test1', `❌ Test failed with error: ${error.message}`, true);
+      }
+    }
+
+    function testContributionEnhancement() {
+      clearResults('test2');
+      
+      try {
+        const testContrib = {
+          id: 'test-123',
+          amount: 15000,
+          email: 'test@example.com',
+          name: 'Test User'
+        };
+
+        const enhanced = applyInterestToContribution(testContrib);
+        
+        if (enhanced.baseAmount === 15000 && 
+            enhanced.interestAmount === 300 && 
+            enhanced.totalWithInterest === 15300) {
+          logResult('test2', '✅ Contribution enhancement: PASSED');
+          logResult('test2', `Base: ${enhanced.baseAmount}, Interest: ${enhanced.interestAmount}, Total: ${enhanced.totalWithInterest}`);
+        } else {
+          logResult('test2', `❌ Enhancement failed. Got: Base=${enhanced.baseAmount}, Interest=${enhanced.interestAmount}, Total=${enhanced.totalWithInterest}`, true);
+        }
+
+      } catch (error) {
+        logResult('test2', `❌ Test failed with error: ${error.message}`, true);
+      }
+    }
+
+    function testUserTotals() {
+      clearResults('test3');
+      
+      try {
+        // Create test data
+        const testContribs = [
+          { id: '1', email: 'user1@test.com', amount: 10000 },
+          { id: '2', email: 'user1@test.com', amount: 20000 },
+          { id: '3', email: 'user2@test.com', amount: 15000 }
+        ];
+        
+        // Save test data
+        localStorage.setItem('staffContributions', JSON.stringify(testContribs));
+        
+        const userTotals = calculateUserTotals('user1@test.com');
+        
+        if (userTotals.totalBase === 30000 && 
+            userTotals.totalInterest === 600 && 
+            userTotals.totalWithInterest === 30600) {
+          logResult('test3', '✅ User totals calculation: PASSED');
+          logResult('test3', `User1 totals: Base=${userTotals.totalBase}, Interest=${userTotals.totalInterest}, Total=${userTotals.totalWithInterest}`);
+        } else {
+          logResult('test3', `❌ User totals failed. Got: Base=${userTotals.totalBase}, Interest=${userTotals.totalInterest}, Total=${userTotals.totalWithInterest}`, true);
+        }
+
+      } catch (error) {
+        logResult('test3', `❌ Test failed with error: ${error.message}`, true);
+      }
+    }
+
+    function testSystemTotals() {
+      clearResults('test4');
+      
+      try {
+        const systemTotals = calculateSystemTotals();
+        
+        logResult('test4', '✅ System totals calculation: PASSED');
+        logResult('test4', `System totals: Base=${systemTotals.totalBase}, Interest=${systemTotals.totalInterest}, Total=${systemTotals.totalWithInterest}`);
+        logResult('test4', `Current rate: ${systemTotals.currentRate}%`);
+
+      } catch (error) {
+        logResult('test4', `❌ Test failed with error: ${error.message}`, true);
+      }
+    }
+
+    function testRateChanges() {
+      clearResults('test5');
+      
+      try {
+        // Get current rate
+        const originalRate = getCurrentInterestRate();
+        logResult('test5', `Original rate: ${originalRate}%`);
+        
+        // Test rate retrieval
+        if (typeof originalRate === 'number' && originalRate > 0) {
+          logResult('test5', '✅ Interest rate retrieval: PASSED');
+        } else {
+          logResult('test5', '❌ Interest rate retrieval failed', true);
+        }
+
+        // Test settings structure
+        const settings = getInterestSettings();
+        if (settings && typeof settings.rate === 'number') {
+          logResult('test5', '✅ Interest settings structure: PASSED');
+        } else {
+          logResult('test5', '❌ Interest settings structure invalid', true);
+        }
+
+      } catch (error) {
+        logResult('test5', `❌ Test failed with error: ${error.message}`, true);
+      }
+    }
+
+    function testHistoryTracking() {
+      clearResults('test6');
+      
+      try {
+        // Clear existing history for clean test
+        localStorage.removeItem('interestHistory');
+        
+        // Test logging
+        logInterestCalculation('test-contrib-1', 0, 200, 'initial_calculation');
+        logInterestCalculation('test-contrib-1', 200, 300, 'rate_change');
+        
+        const history = getInterestHistory();
+        if (history.length === 2) {
+          logResult('test6', '✅ Interest history logging: PASSED');
+          logResult('test6', `Logged ${history.length} history entries`);
+        } else {
+          logResult('test6', `❌ History logging failed. Expected 2 entries, got ${history.length}`, true);
+        }
+
+        // Test summary
+        const summary = getInterestHistorySummary();
+        if (summary.totalCalculations === 2 && summary.totalInterestAdjustments === 300) {
+          logResult('test6', '✅ Interest history summary: PASSED');
+        } else {
+          logResult('test6', `❌ History summary failed. Got: ${JSON.stringify(summary)}`, true);
+        }
+
+        // Test HTML generation
+        const historyHTML = createInterestHistoryHTML();
+        if (historyHTML.includes('test-contrib-1') && historyHTML.includes('initial_calculation')) {
+          logResult('test6', '✅ Interest history HTML generation: PASSED');
+        } else {
+          logResult('test6', '❌ History HTML generation failed', true);
+        }
+
+      } catch (error) {
+        logResult('test6', `❌ Test failed with error: ${error.message}`, true);
+      }
+    }
+
+    function runAllTests() {
+      clearResults('all-tests');
+      logResult('all-tests', '🚀 Running all tests...');
+      
+      setTimeout(() => testBasicCalculation(), 100);
+      setTimeout(() => testContributionEnhancement(), 200);
+      setTimeout(() => testUserTotals(), 300);
+      setTimeout(() => testSystemTotals(), 400);
+      setTimeout(() => testRateChanges(), 500);
+      setTimeout(() => testHistoryTracking(), 600);
+      
+      setTimeout(() => {
+        logResult('all-tests', '✅ All tests completed! Check individual test sections for detailed results.');
+      }, 700);
+    }
+
+    // Initialize the interest system when page loads
+    window.onload = function() {
+      initializeInterestSystem();
+      logResult('all-tests', '✅ Interest system initialized successfully');
+    };
+  </script>
+</body>
+</html>

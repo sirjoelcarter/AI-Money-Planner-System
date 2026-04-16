@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Staff Account</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Staff Dashboard</h2>
+    <a href="staff_dashboard.html">Home</a>
+    <a href="users_list.html">Users</a>
+    <a href="contributions.html">Contributions</a>
+    <a href="loans.html">Loans</a>
+    <a href="approve_users.html">Approve Users</a>
+    <a href="messaging.html">Messaging</a>
+    <a href="account.html" class="account-link">Account</a>
+    <a href="report.html">Report</a>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </div>
+  <div class="main-content">
+    <div class="account-card">
+      <h2>Account Details</h2>
+      <p><strong>Name:</strong> <span id="staffName"></span></p>
+      <p><strong>Email:</strong> <span id="staffEmail"></span></p>
+      <p><strong>Role:</strong> Staff</p>
+    </div>
+    <div class="account-card">
+      <h2>Update Profile</h2>
+      <div style="margin-bottom: 15px;">
+        <img id="profilePreview" src="" alt="Profile Picture" />
+      </div>
+      <div class="form-group">
+        <label for="profileImage">Upload Profile Photo</label>
+        <input type="file" id="profileImage" accept="image/*" onchange="previewImage()" />
+      </div>
+      <div class="form-group">
+        <label for="updateName">Name</label>
+        <input type="text" id="updateName" placeholder="Enter new name" />
+      </div>
+      <div class="form-group">
+        <label for="updateEmail">Email</label>
+        <input type="email" id="updateEmail" placeholder="Enter new email" />
+      </div>
+      <button class="btn" onclick="updateProfile()">Save Changes</button>
+    </div>
+    <div class="account-card">
+      <h2>Change Password</h2>
+      <div class="form-group">
+        <label for="newPassword">New Password</label>
+        <input type="password" id="newPassword" placeholder="Enter new password" />
+      </div>
+      <button class="btn" onclick="changePassword()">Change Password</button>
+    </div>
+    <div class="account-card">
+      <button class="logout-btn" onclick="deactivateAccount()">Deactivate Account</button>
+    </div>
+  </div>
+  <script>
+    const staff = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+    if (staff && staff.role === "staff") {
+      document.getElementById("staffName").textContent = staff.name;
+      document.getElementById("staffEmail").textContent = staff.email;
+    } else {
+      alert("Unauthorized access");
+      window.location.href = "login.html";
+    }
+    function previewImage() {
+      const input = document.getElementById("profileImage");
+      const preview = document.getElementById("profilePreview");
+      const file = input.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+          localStorage.setItem("staffAvatar", e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+    function loadAvatar() {
+      const avatar = localStorage.getItem("staffAvatar");
+      document.getElementById("profilePreview").src = avatar || "https://via.placeholder.com/120x120.png?text=Staff";
+    }
+    function updateProfile() {
+      const newName = document.getElementById("updateName").value.trim();
+      const newEmail = document.getElementById("updateEmail").value.trim();
+      if (!newName || !newEmail) return alert("Please fill in both name and email.");
+      let users = JSON.parse(localStorage.getItem("users") || "[]");
+      const emailUsed = users.find(u => u.email === newEmail && u.email !== staff.email);
+      if (emailUsed) return alert("This email is already in use by another account.");
+      users = users.map(user => user.email === staff.email ? { ...user, name: newName, email: newEmail } : user);
+      const updatedStaff = { ...staff, name: newName, email: newEmail };
+      localStorage.setItem("users", JSON.stringify(users));
+      localStorage.setItem("loggedInUser", JSON.stringify(updatedStaff));
+      alert("Profile updated successfully!");
+      document.getElementById("staffName").textContent = newName;
+      document.getElementById("staffEmail").textContent = newEmail;
+    }
+    function changePassword() {
+      const newPassword = document.getElementById("newPassword").value.trim();
+      if (!newPassword) return alert("Please enter a new password.");
+      let users = JSON.parse(localStorage.getItem("users") || "[]");
+      users = users.map(user => user.email === staff.email ? { ...user, password: newPassword } : user);
+      localStorage.setItem("users", JSON.stringify(users));
+      alert("Password updated successfully!");
+      document.getElementById("newPassword").value = "";
+    }
+    function deactivateAccount() {
+      if (confirm("Are you sure you want to deactivate your account?")) {
+        let users = JSON.parse(localStorage.getItem("users") || "[]");
+        users = users.filter(user => user.email !== staff.email);
+        localStorage.setItem("users", JSON.stringify(users));
+        localStorage.removeItem("loggedInUser");
+        alert("Account deactivated successfully!");
+        window.location.href = "login.html";
+      }
+    }
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+    window.onload = () => {
+      loadAvatar();
+    };
+  </script>
+</body>
+</html>

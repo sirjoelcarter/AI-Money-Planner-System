@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Default Data</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .status {
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 5px;
+    }
+    .success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 Cooperative Management System Setup</h1>
+    <p>This page will set up default data for the cooperative management system so you can access all dashboards without login.</p>
+    
+    <button onclick="setupDefaultData()">Setup Default Data</button>
+    <button onclick="clearAllData()">Clear All Data</button>
+    <button onclick="checkCurrentData()">Check Current Data</button>
+    
+    <div id="status"></div>
+    
+    <div class="info">
+      <h3>📋 What this setup includes:</h3>
+      <ul>
+        <li><strong>Users:</strong> Demo admin, staff, and regular users</li>
+        <li><strong>Contributions:</strong> Sample contribution records with interest</li>
+        <li><strong>Loans:</strong> Sample loan applications and approvals</li>
+        <li><strong>Messages:</strong> Sample communication history</li>
+        <li><strong>Audit Logs:</strong> Sample system activity logs</li>
+        <li><strong>Settings:</strong> Default system configuration</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function setupDefaultData() {
+      // Create comprehensive user data
+      const users = [
+        {
+          name: "Demo Admin",
+          email: "admin@cooperative.com",
+          password: "admin123",
+          role: "admin",
+          status: "approved",
+          isApproved: true,
+          blocked: false,
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Demo Staff",
+          email: "staff@cooperative.com",
+          password: "staff123",
+          role: "staff",
+          status: "approved",
+          isApproved: true,
+          blocked: false,
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "John Doe",
+          email: "john@example.com",
+          password: "user123",
+          role: "user",
+          status: "approved",
+          isApproved: true,
+          blocked: false,
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Jane Smith",
+          email: "jane@example.com",
+          password: "user123",
+          role: "user",
+          status: "approved",
+          isApproved: true,
+          blocked: false,
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Bob Wilson",
+          email: "bob@example.com",
+          password: "user123",
+          role: "user",
+          status: "pending",
+          isApproved: false,
+          blocked: false,
+          registrationDate: new Date().toISOString()
+        },
+        {
+          name: "Alice Brown",
+          email: "alice@example.com",
+          password: "user123",
+          role: "user",
+          status: "approved",
+          isApproved: true,
+          blocked: true,
+          registrationDate: new Date().toISOString()
+        }
+      ];
+
+      // Create sample contributions
+      const contributions = [
+        {
+          email: "john@example.com",
+          amount: 50000,
+          totalWithInterest: 51000,
+          date: new Date().toISOString(),
+          interestRate: 2.0
+        },
+        {
+          email: "jane@example.com",
+          amount: 75000,
+          totalWithInterest: 76500,
+          date: new Date().toISOString(),
+          interestRate: 2.0
+        },
+        {
+          email: "john@example.com",
+          amount: 25000,
+          totalWithInterest: 25500,
+          date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+          interestRate: 2.0
+        }
+      ];
+
+      // Create sample loans
+      const loans = [
+        {
+          id: "LOAN-001",
+          email: "john@example.com",
+          amount: 100000,
+          purpose: "Business expansion",
+          status: "approved",
+          dateApplied: new Date().toISOString(),
+          dateApproved: new Date().toISOString(),
+          interestRate: 5.0,
+          term: 12
+        },
+        {
+          id: "LOAN-002",
+          email: "jane@example.com",
+          amount: 50000,
+          purpose: "Home improvement",
+          status: "pending",
+          dateApplied: new Date().toISOString(),
+          interestRate: 5.0,
+          term: 6
+        }
+      ];
+
+      // Create sample messages
+      const messages = [
+        {
+          id: "MSG-001",
+          from: "admin@cooperative.com",
+          to: "john@example.com",
+          subject: "Welcome to the Cooperative",
+          message: "Welcome to our cooperative management system!",
+          date: new Date().toISOString(),
+          read: false
+        },
+        {
+          id: "MSG-002",
+          from: "staff@cooperative.com",
+          to: "jane@example.com",
+          subject: "Loan Application Update",
+          message: "Your loan application is under review.",
+          date: new Date().toISOString(),
+          read: true
+        }
+      ];
+
+      // Create sample audit logs
+      const auditLogs = [
+        {
+          id: "AUDIT-001",
+          timestamp: new Date().toISOString(),
+          adminUser: "Demo Admin",
+          adminEmail: "admin@cooperative.com",
+          action: "System Setup",
+          category: "system",
+          details: "Default data initialized",
+          targetUser: null
+        },
+        {
+          id: "AUDIT-002",
+          timestamp: new Date().toISOString(),
+          adminUser: "Demo Staff",
+          adminEmail: "staff@cooperative.com",
+          action: "User Approved",
+          category: "user_management",
+          details: "Approved user: John Doe",
+          targetUser: "john@example.com"
+        }
+      ];
+
+      // Create default settings
+      const settings = {
+        interestRate: 2.0,
+        systemName: "Cooperative Management System",
+        currency: "USD",
+        maxLoanAmount: 500000,
+        minContribution: 1000
+      };
+
+      // Save all data to localStorage
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('userContributions', JSON.stringify(contributions));
+      localStorage.setItem('loans', JSON.stringify(loans));
+      localStorage.setItem('enhancedMessages', JSON.stringify(messages));
+      localStorage.setItem('auditLogs', JSON.stringify(auditLogs));
+      localStorage.setItem('systemSettings', JSON.stringify(settings));
+
+      // Set default logged in user as admin
+      localStorage.setItem('loggedInUser', JSON.stringify(users[0]));
+
+      showStatus('✅ Default data setup complete! You can now access all dashboards.', 'success');
+    }
+
+    function clearAllData() {
+      if (confirm('Are you sure you want to clear all data?')) {
+        localStorage.clear();
+        showStatus('🗑️ All data cleared.', 'info');
+      }
+    }
+
+    function checkCurrentData() {
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const contributions = JSON.parse(localStorage.getItem('userContributions') || '[]');
+      const loans = JSON.parse(localStorage.getItem('loans') || '[]');
+      const messages = JSON.parse(localStorage.getItem('enhancedMessages') || '[]');
+      const auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+      const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+
+      const status = `
+        <h3>📊 Current Data Status:</h3>
+        <ul>
+          <li><strong>Users:</strong> ${users.length}</li>
+          <li><strong>Contributions:</strong> ${contributions.length}</li>
+          <li><strong>Loans:</strong> ${loans.length}</li>
+          <li><strong>Messages:</strong> ${messages.length}</li>
+          <li><strong>Audit Logs:</strong> ${auditLogs.length}</li>
+          <li><strong>Logged In User:</strong> ${loggedInUser ? loggedInUser.name + ' (' + loggedInUser.role + ')' : 'None'}</li>
+        </ul>
+      `;
+
+      showStatus(status, 'info');
+    }
+
+    function showStatus(message, type) {
+      const statusDiv = document.getElementById('status');
+      statusDiv.innerHTML = message;
+      statusDiv.className = 'status ' + type;
+    }
+
+    // Auto-check data on page load
+    window.onload = checkCurrentData;
+  </script>
+</body>
+</html>

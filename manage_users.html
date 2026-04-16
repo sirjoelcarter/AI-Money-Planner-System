@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manage Users</title>
+  <link rel="stylesheet" href="admin-style.css" />
+</head>
+<body class="admin-theme">
+  <div class="admin-sidebar">
+    <h2>Admin Dashboard</h2>
+    <a href="admin_dashboard.html">Overview</a>
+    <a href="manage_users.html" class="active">Manage Users</a>
+    <a href="site_settings.html">Site Settings</a>
+    <a href="admin_reports.html">Reports</a>
+    <a href="approve_users.html">User Approvals</a>
+    <button onclick="logout()" class="admin-logout-btn">Logout</button>
+  </div>
+  <div class="admin-main-content">
+    <h2>Manage Users</h2>
+    <div class="user-actions">
+      <button onclick="showSection('all')">All Users</button>
+      <button onclick="showSection('addUser')">Add User</button>
+      <button onclick="showSection('addStaff')">Add Staff</button>
+    </div>
+    <div id="allUsersSection" style="display:none;"></div>
+    <div id="addUserSection" style="display:none;">
+      <h3>Add User</h3>
+      <form id="addUserForm">
+        <input type="text" id="userName" placeholder="Username" required />
+        <input type="email" id="userEmail" placeholder="Email" required />
+        <input type="password" id="userPassword" placeholder="Password" required />
+        <input type="password" id="userResetPassword" placeholder="Reset Password" required />
+        <button type="submit">Create User</button>
+      </form>
+    </div>
+    <div id="addStaffSection" style="display:none;">
+      <h3>Add Staff</h3>
+      <form id="addStaffForm">
+        <input type="text" id="staffName" placeholder="Username" required />
+        <input type="password" id="staffPassword" placeholder="Password" required />
+        <input type="password" id="staffResetPassword" placeholder="Reset Password" required />
+        <button type="submit">Create Staff</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+    function showSection(section) {
+      document.getElementById('allUsersSection').style.display = section === 'all' ? '' : 'none';
+      document.getElementById('addUserSection').style.display = section === 'addUser' ? '' : 'none';
+      document.getElementById('addStaffSection').style.display = section === 'addStaff' ? '' : 'none';
+      if(section === 'all') renderAllUsers();
+    }
+    function renderAllUsers() {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      let html = '<h3>All Users</h3><table><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>';
+      users.forEach((u, i) => {
+        html += `<tr><td>${u.name}</td><td>${u.email||'-'}</td><td><select onchange=\"changeRole(${i},this.value)\">` +
+          ['user','staff','admin'].map(r=>`<option value='${r}'${u.role===r?' selected':''}>${r}</option>`).join('') +
+          `</select></td><td>${u.blocked?'Blocked':'Active'}</td><td>`+
+          `<button onclick=\"toggleBlock(${i})\">${u.blocked?'Unblock':'Block'}</button></td></tr>`;
+      });
+      html += '</table>';
+      document.getElementById('allUsersSection').innerHTML = html;
+    }
+    function toggleBlock(idx) {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      users[idx].blocked = !users[idx].blocked;
+      localStorage.setItem("users", JSON.stringify(users));
+      renderAllUsers();
+    }
+    function changeRole(idx, role) {
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      users[idx].role = role;
+      localStorage.setItem("users", JSON.stringify(users));
+      renderAllUsers();
+    }
+    document.getElementById('addUserForm').onsubmit = function(e) {
+      e.preventDefault();
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      users.push({ name: userName.value, email: userEmail.value, password: userPassword.value, resetPassword: userResetPassword.value, role: 'user', isApproved: true, blocked: false });
+      localStorage.setItem("users", JSON.stringify(users));
+      alert('User created!');
+      this.reset();
+    };
+    document.getElementById('addStaffForm').onsubmit = function(e) {
+      e.preventDefault();
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      users.push({ name: staffName.value, password: staffPassword.value, resetPassword: staffResetPassword.value, role: 'staff', isApproved: true, blocked: false });
+      localStorage.setItem("users", JSON.stringify(users));
+      alert('Staff created!');
+      this.reset();
+    };
+    // Show All Users by default
+    showSection('all');
+  </script>
+</body>
+</html>
